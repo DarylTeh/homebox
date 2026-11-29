@@ -1,0 +1,37 @@
+# GitLab Pages deployment for HomeBox (static frontend only).
+# Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY as CI/CD variables to enable
+# the cloud backend. Both are public values; never add a service_role key.
+
+image: node:22-alpine
+
+stages:
+  - test
+  - deploy
+
+cache:
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - node_modules/
+
+test:
+  stage: test
+  script:
+    - npm ci
+    - npm run typecheck
+    - npm test
+
+pages:
+  stage: deploy
+  script:
+    - npm ci
+    # vite.config.ts derives the base path from CI_PAGES_URL.
+    - npm run build
+    - rm -rf public
+    - mv dist public
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

@@ -1,0 +1,442 @@
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import type { Checkpoint, ID, Item, Room } from '../../domain/types';
+import { dragWall, roomArea, wallLen, wallLetter } from '../../domain/geometry';
+import { base, displayName, estimate } from '../../domain/factory';
+import { formatArea, formatLength } from '../../domain/units';
+import { RANGES, type editImpact } from '../../domain/validation';
+import { placeOf, searchItems } from '../../domain/search';
+import { formatQty } from '../../domain/quickAdd';
+import { commit, currentIds, notify, useStore, type Change } from '../../data/store';
+import { useList, useModel, type Model } from '../../data/hooks';
+import { Floorplan, type Highlight } from '../../ui/Floorplan';
+import { MeasureInput } from '../../ui/MeasureInput';
+import { Confirm, Empty, Icon, Sheet, UnitToggle } from '../../ui/common';
+import { planRoomEdit, RoomMeasure } from '../setup/RoomMeasure';
+import { ConnectionEditor, connectionLabel } from '../setup/ConnectionsStep';
+import { RoomStorage } from '../setup/StorageStep';
+
+const House3D = lazy(() => import('../../ui/House3D'));
+
+type Pending = { changes: Change[]; impact: NonNullable<ReturnType<typeof planRoomEdit>['impact']>; label: string };
+
+function ItemsAt({ model, locationIds, title }: { model: Model; locationIds: ID[]; title: string }) {
+  const set = new Set(locationIds);
+  const items = model.items.filter((i) => i.locationId && set.has(i.locationId));
+  const multi = locationIds.length > 1;
+  return (
+    <section className="stack" aria-label={title}>
+      <h3 style={{ margin: 0 }}>{title}</h3>
+      {items.length === 0 ? (
+        <p className="muted small">Nothing is stored here yet.</p>
+      ) : (
+        <ul className="list">
+          {items.map((i) => {
+            const l = model.index.locations.get(i.locationId!);
+            return (
+              <li key={i.id} className="row between">
+                <span>
+                  <strong>{i.name}</strong>
+                  {multi && l && <span className="small muted"> · {l.relation === 'inside' ? 'in' : l.relation} {displayName(l)}</span>}
+                </span>
+                <span className={`badge${i.qty <= 0 ? ' bad' : ''}`}>{i.qty <= 0 ? 'Out' : formatQty(i.qty, i.unit)}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <Link className="btn sm" to="../inventory" relative="path" state={{ locationId: locationIds[0] }}><Icon name="box" size={16} /> Open in inventory</Link>
+    </section>
+  );
+}
+
+function Checkpoints({ model, room }: { model: Model; room: Room }) {
+  const { houseId, userId } = currentIds();
+  const all = useList('checkpoint').filter((c) => c.roomId === room.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const save = (label: string) => {
+    const cp: Checkpoint = {
+      ...base('checkpoint', houseId, userId), roomId: room.id, label,
+      snapshot: { room, connections: model.connections.filter((c) => c.a.roomId === room.id || c.b?.roomId === room.id) },
+    };
+    commit([{ put: cp }, ...all.slice(4).map((c) => ({ type: 'checkpoint' as const, id: c.id, remove: true as const }))]);
+    notify('Checkpoint saved.', 'success');
+  };
+  const restore = (cp: Checkpoint) => {
+    const r = cp.snapshot.room;
+    commit(
+      [
+        { type: 'room', id: room.id, patch: { name: r.name, walls: r.walls, ceiling: r.ceiling, method: r.method, levelId: r.levelId, geometryVersion: room.geometryVersion + 1 } },
+        ...cp.snapshot.connections.map((c) => ({ type: 'connection' as const, id: c.id, patch: { kind: c.kind, a: c.a, b: c.b, width: c.width, height: c.height, confirmed: c.confirmed, deletedAt: null } })),
+      ],
+      { undo: `Restore ${room.name}` },
+    );
+    notify(`${room.name} restored to “${cp.label}”. Inventory and other rooms were not changed.`, 'success');
+  };
+  return (
+    <div className="stack">
+      <p className="small muted" style={{ margin: 0 }}>A checkpoint remembers this room’s walls, ceiling and doorways. Restoring one does not touch inventory or other rooms.</p>
+      <div><button className="btn sm" onClick={() => save(`Saved ${new Date().toLocaleString()}`)}><Icon name="plus" size={16} /> Save a checkpoint now</button></div>
+      {all.map((c) => (
+        <div key={c.id} className="row between">
+          <span className="small">{c.label}</span>
+          <button className="btn sm" onClick={() => restore(c)}><Icon name="history" size={16} /> Restore</button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function RepairPanel({ model, room }: { model: Model; room: Room }) {
+  const { houseId, userId } = currentIds();
+  const conns = model.connections.filter((c) => c.a.roomId === room.id || c.b?.roomId === room.id);
+  const issues = model.issues.filter((i) => i.roomId === room.id || (i.connectionId && conns.some((c) => c.id === i.connectionId)));
+  const saved = useRef(new Set<ID>());
+  const checkpoints = useList('checkpoint');
+
+  // First time a room is opened for editing in this session: keep a way back.
+  useEffect(() => {
+    if (saved.current.has(room.id)) return;
+    saved.current.add(room.id);
+    const mine = checkpoints.filter((c) => c.roomId === room.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const cp: Checkpoint = {
+      ...base('checkpoint', houseId, userId), roomId: room.id, label: `Before editing, ${new Date().toLocaleString()}`,
+      snapshot: { room, connections: conns },
+    };
+    commit([{ put: cp }, ...mine.slice(4).map((c) => ({ type: 'checkpoint' as const, id: c.id, remove: true as const }))]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [room.id]);
+
+  return (
+    <div className="stack">
+      <div className="row between">
+        <h2 style={{ margin: 0 }}>Edit {room.name}</h2>
+        <UnitToggle system={model.house!.units} />
+      </div>
+      <p className="small muted" style={{ margin: 0 }}>
+        Only this room changes. Drag a wall in the plan for a rough adjustment, then tap its dimension and type the measured value.
+      </p>
+      {issues.length > 0 && (
+        <div className="stack">
+          {issues.slice(0, 5).map((i) => <div className="issue" key={i.id}><span>{i.message}</span><span className="fix">{i.fix}</span></div>)}
+        </div>
+      )}
+      <details open>
+        <summary><strong>Walls and ceiling</strong></summary>
+        <div style={{ marginTop: '0.6rem' }}><RoomMeasure model={model} room={room} issues={issues} guard /></div>
+      </details>
+      <details>
+        <summary><strong>Doorways ({conns.length})</strong></summary>
+        <div className="stack" style={{ marginTop: '0.6rem' }}>
+          {conns.map((c) => (
+            <details key={c.id} className="card tight">
+              <summary>{connectionLabel(c, model.rooms)} {c.confirmed ? '' : <span className="badge warn">check</span>}</summary>
+              <div style={{ marginTop: '0.6rem' }}><ConnectionEditor model={model} conn={c} issues={model.issues} /></div>
+            </details>
+          ))}
+          <Link className="btn sm" to="../setup/connections" relative="path"><Icon name="plus" size={16} /> Add or review doorways</Link>
+        </div>
+      </details>
+      <details>
+        <summary><strong>Storage and planning</strong></summary>
+        <div style={{ marginTop: '0.6rem' }}>
+          <p className="small muted">New pieces added here are <strong>planned</strong> placeholders (dashed) for trying out a layout. Mark one as real once it exists and you have measured it.</p>
+          <RoomStorage model={model} room={room} planned />
+        </div>
+      </details>
+      <details>
+        <summary><strong>Checkpoints and rollback</strong></summary>
+        <div style={{ marginTop: '0.6rem' }}><Checkpoints model={model} room={room} /></div>
+      </details>
+      <Link className="btn sm" to="../setup/capture" relative="path"><Icon name="video" size={16} /> Re-record this room’s video</Link>
+    </div>
+  );
+}
+
+export default function HomePage() {
+  const model = useModel();
+  const { house, rooms, connections, layout, objects, locations, items, index } = model;
+  const online = useStore((s) => s.online);
+  const [params, setParams] = useSearchParams();
+  const q = params.get('q') ?? '';
+  const [view, setView] = useState<'2d' | '3d'>(() => (localStorage.getItem('hb.view') === '3d' ? '3d' : '2d'));
+  const [no3d, setNo3d] = useState(false);
+  const [mode, setMode] = useState<'store' | 'edit'>('store');
+  const [roomId, setRoomId] = useState<ID | null>(null);
+  const [objectId, setObjectId] = useState<ID | null>(null);
+  const [locationId, setLocationId] = useState<ID | null>(null);
+  const [cur, setCur] = useState(0);
+  const [wallEdit, setWallEdit] = useState<{ roomId: ID; wallId: ID } | null>(null);
+  const [pending, setPending] = useState<Pending | null>(null);
+
+  const results = useMemo(() => searchItems(q, items, index), [q, items, index]);
+  useEffect(() => setCur(0), [q]);
+  const current = results[Math.min(cur, results.length - 1)] ?? null;
+
+  // Keep the selected room in step with the current search result.
+  useEffect(() => {
+    if (q && current?.place.room) setRoomId(current.place.room.id);
+  }, [q, current?.item.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const highlights: Highlight[] = useMemo(() => {
+    const out = new Map<ID, Highlight>();
+    results.forEach((r, i) => {
+      const id = r.item.locationId;
+      if (!id || !index.locations.has(id)) return;
+      const isCur = current?.item.id === r.item.id;
+      const have = out.get(id);
+      if (!have) out.set(id, { locationId: id, n: i + 1, current: isCur });
+      else if (isCur) out.set(id, { locationId: id, n: i + 1, current: true });
+    });
+    return [...out.values()];
+  }, [results, current, index]);
+
+  const selectLocation = (id: ID) => {
+    const l = index.locations.get(id);
+    if (!l) return;
+    setRoomId(l.roomId);
+    setObjectId(l.objectId);
+    setLocationId(id);
+    const i = results.findIndex((r) => r.item.locationId === id);
+    if (i >= 0) setCur(i);
+  };
+  const selectObject = (id: ID) => {
+    const o = objects.find((x) => x.id === id);
+    if (!o) return;
+    setRoomId(o.roomId);
+    setObjectId(id);
+    setLocationId(null);
+    const i = results.findIndex((r) => r.place.object?.id === id);
+    if (i >= 0) setCur(i);
+  };
+  const selectRoom = (id: ID) => {
+    setRoomId(id === roomId && !q ? null : id);
+    setObjectId(null);
+    setLocationId(null);
+  };
+  const changeView = (v: '2d' | '3d') => {
+    setView(v);
+    localStorage.setItem('hb.view', v);
+  };
+
+  const room = rooms.find((r) => r.id === roomId) ?? null;
+  const editing = mode === 'edit';
+  const show3d = view === '3d' && !no3d && !editing;
+
+  const tryEdit = (r: Room, patch: Parameters<typeof planRoomEdit>[2], label: string, extra: Change[] = []) => {
+    const plan = planRoomEdit(model, r, patch, extra);
+    if (plan.impact) setPending({ changes: plan.changes, impact: plan.impact, label });
+    else commit(plan.changes, { undo: label });
+  };
+
+  const onDragWall = (id: ID, wallIndex: number, delta: number) => {
+    const r = rooms.find((x) => x.id === id);
+    if (!r) return;
+    const d = dragWall(r, wallIndex, delta);
+    const walls = r.walls.map((w, i) => (d.lengths[i] !== wallLen(w) ? { ...w, length: estimate(d.lengths[i]) } : w));
+    const extra: Change[] = [];
+    if (d.originShift.x || d.originShift.y) {
+      for (const o of objects.filter((x) => x.roomId === id)) extra.push({ type: 'storageObject', id: o.id, patch: { x: o.x + d.originShift.x, y: o.y + d.originShift.y } });
+      for (const l of locations.filter((x) => x.roomId === id && x.rect)) extra.push({ type: 'location', id: l.id, patch: { rect: { ...l.rect!, x: l.rect!.x + d.originShift.x, y: l.rect!.y + d.originShift.y } } });
+    }
+    tryEdit(r, { walls }, 'Drag wall', extra);
+    const changed = r.walls.map((w, i) => (d.lengths[i] !== wallLen(w) ? wallLetter(i) : '')).filter(Boolean).join(' and ');
+    notify(`Rough adjustment: wall${changed.length > 1 ? 's' : ''} ${changed} of ${r.name} ${changed.length > 1 ? 'are' : 'is'} now an estimate. Tap the dimension to enter the measured value.`, 'info');
+  };
+
+  const editWallRoom = wallEdit ? rooms.find((r) => r.id === wallEdit.roomId) : null;
+  const editWall = editWallRoom?.walls.find((w) => w.id === wallEdit?.wallId);
+
+  if (!house) return null;
+  const attention = model.issues.length;
+
+  const side = (() => {
+    if (q) {
+      return (
+        <div className="stack">
+          <div className="row between">
+            <h2 style={{ margin: 0 }}>{results.length} result{results.length === 1 ? '' : 's'} for “{q}”</h2>
+            <button className="btn ghost sm" onClick={() => setParams({})}>Clear</button>
+          </div>
+          {!online && <p className="small muted">You are offline. Search works on the copy saved on this device.</p>}
+          {results.length === 0 ? (
+            <Empty title="Nothing found">
+              <p className="small">Try a shorter word, another name for it, or the room it might be in. Items, aliases, categories, details, rooms and place names are all searched.</p>
+              <Link className="btn sm" to="../inventory" relative="path">Add it to the inventory</Link>
+            </Empty>
+          ) : (
+            <>
+              {results.length > 1 && (
+                <div className="row">
+                  <button className="btn sm" onClick={() => setCur((c) => (c - 1 + results.length) % results.length)} aria-label="Previous result"><Icon name="left" size={16} /> Previous</button>
+                  <span className="small muted">{Math.min(cur, results.length - 1) + 1} of {results.length}</span>
+                  <button className="btn sm" onClick={() => setCur((c) => (c + 1) % results.length)} aria-label="Next result">Next <Icon name="right" size={16} /></button>
+                </div>
+              )}
+              <div className="stack" role="list" aria-label="Search results">
+                {results.map((r, i) => (
+                  <button
+                    key={r.item.id} role="listitem" className={`result${current?.item.id === r.item.id ? ' cur' : ''}`} aria-current={current?.item.id === r.item.id}
+                    onClick={() => { setCur(i); if (r.item.locationId) selectLocation(r.item.locationId); }}
+                  >
+                    <span className="num" aria-hidden="true">{i + 1}</span>
+                    <span className="grow">
+                      <span className="name">{r.item.name} · {r.item.qty <= 0 ? 'out' : formatQty(r.item.qty, r.item.unit)}</span>
+                      <span className="where" style={{ display: 'block' }}>{r.place.path}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+              {current?.place.location && (
+                <ItemsAt model={model} locationIds={[current.place.location.id]} title={`Also ${current.place.relation} ${current.place.object ? displayName(current.place.object) + ' · ' : ''}${displayName(current.place.location)}`} />
+              )}
+              {current && !current.place.location && <p className="small muted">This item has no place yet, so there is nothing to highlight. Give it one in the inventory.</p>}
+            </>
+          )}
+        </div>
+      );
+    }
+    if (editing && room) return <RepairPanel key={room.id} model={model} room={room} />;
+    if (editing) return <Empty title="Choose a room to edit"><p className="small">Tap a room in the plan. Each room is edited on its own, so nothing else needs redoing.</p></Empty>;
+    const obj = objects.find((o) => o.id === objectId);
+    const loc = locationId ? index.locations.get(locationId) : null;
+    if (loc) return <ItemsAt model={model} locationIds={[loc.id]} title={placeOf(loc.id, index).path} />;
+    if (obj) {
+      return (
+        <div className="stack">
+          <div className="row between">
+            <h2 style={{ margin: 0 }}>{displayName(obj)}</h2>
+            {obj.provenance === 'planned' && <span className="badge plan">Planned</span>}
+          </div>
+          <ItemsAt model={model} locationIds={locations.filter((l) => l.objectId === obj.id).map((l) => l.id)} title="Contents" />
+        </div>
+      );
+    }
+    if (room) {
+      const here = objects.filter((o) => o.roomId === room.id);
+      const zones = locations.filter((l) => l.roomId === room.id && !l.objectId);
+      const count = (ids: ID[]) => items.filter((i: Item) => i.locationId && ids.includes(i.locationId)).length;
+      return (
+        <div className="stack">
+          <div className="row between">
+            <h2 style={{ margin: 0 }}>{room.name}</h2>
+            <button className="btn ghost sm" onClick={() => setRoomId(null)}>Whole house</button>
+          </div>
+          <p className="small muted" style={{ margin: 0 }}>
+            {formatArea(roomArea(room), house.units)} · ceiling {formatLength(room.ceiling.mm, house.units)} · {house.levels.find((l) => l.id === room.levelId)?.name}
+          </p>
+          {here.length + zones.length === 0 && <p className="small muted">No storage in this room yet. Switch to “Edit plan” to add some.</p>}
+          <div className="stack">
+            {here.map((o) => (
+              <button key={o.id} className="result" onClick={() => selectObject(o.id)}>
+                <span className="grow"><span className="name">{displayName(o)}</span></span>
+                {o.provenance === 'planned' && <span className="badge plan">Planned</span>}
+                <span className="small muted">{count(locations.filter((l) => l.objectId === o.id).map((l) => l.id))} items</span>
+              </button>
+            ))}
+            {zones.map((z) => (
+              <button key={z.id} className="result" onClick={() => selectLocation(z.id)}>
+                <span className="grow"><span className="name">{displayName(z)}</span></span>
+                <span className="small muted">{count([z.id])} items</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
+    return (
+      <div className="stack">
+        <h2 style={{ margin: 0 }}>{house.name}</h2>
+        {house.isSample && <p className="small muted" style={{ margin: 0 }}>Sample data — not created from a real walk-through.</p>}
+        {attention > 0 && (
+          <div className="callout small">
+            {attention} thing{attention === 1 ? '' : 's'} in the plan need{attention === 1 ? 's' : ''} attention after recent edits (for example an estimate that has not been measured). <Link to="../setup/review" relative="path">Review</Link>
+          </div>
+        )}
+        <p className="small muted" style={{ margin: 0 }}>Search above, or tap a room, a piece of storage or a floor zone to see what is there.</p>
+        <div className="stack">
+          {rooms.map((r) => (
+            <button key={r.id} className="result" onClick={() => selectRoom(r.id)}>
+              <span className="grow"><span className="name">{r.name}</span></span>
+              <span className="small muted">{items.filter((i) => i.locationId && index.locations.get(i.locationId)?.roomId === r.id).length} items</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  })();
+
+  return (
+    <div className="split">
+      <div className="viewer">
+        {show3d ? (
+          <Suspense fallback={<div className="spin" role="status" aria-label="Loading 3D view" />}>
+            <House3D
+              rooms={rooms} connections={connections} layout={layout} objects={objects} locations={locations} selectedRoomId={roomId} highlights={highlights}
+              onSelectRoom={selectRoom} onSelectObject={selectObject} onSelectLocation={selectLocation}
+              onUnavailable={() => { setNo3d(true); notify('3D is not available in this browser, so the floor plan is shown instead. Search works the same.', 'info'); }}
+            />
+          </Suspense>
+        ) : (
+          <Floorplan
+            rooms={rooms} connections={connections} layout={layout} system={house.units} objects={objects} locations={locations}
+            selectedRoomId={roomId} selectedObjectId={objectId} highlights={highlights} showDims={editing || !!roomId} fitRoomId={roomId}
+            editable={editing} onSelectRoom={selectRoom} onSelectObject={selectObject} onSelectLocation={selectLocation}
+            onSelectWall={editing ? (r, w) => setWallEdit({ roomId: r, wallId: w }) : undefined}
+            onDragWall={editing ? onDragWall : undefined}
+            onMoveObject={editing ? (id, x, y) => commit([{ type: 'storageObject', id, patch: { x, y } }], { undo: 'Move storage' }) : undefined}
+          />
+        )}
+        <div className="overlay">
+          <div className="seg" role="group" aria-label="View">
+            <button aria-pressed={!show3d} onClick={() => changeView('2d')}><Icon name="layers" size={16} /> Plan</button>
+            <button aria-pressed={show3d} disabled={no3d || editing} title={editing ? '3D is view-only; switch to Find to use it' : undefined} onClick={() => changeView('3d')}><Icon name="cube" size={16} /> 3D</button>
+          </div>
+          <div className="seg" role="group" aria-label="Mode">
+            <button aria-pressed={!editing} onClick={() => setMode('store')} title="Find and store things. Nothing in the plan can be moved.">Find</button>
+            <button aria-pressed={editing} onClick={() => { setMode('edit'); if (q) setParams({}); }}><Icon name="edit" size={16} /> Edit plan</button>
+          </div>
+        </div>
+        <div className="legend" aria-hidden="true">
+          {room && <strong>{room.name}</strong>}
+          <span><i /> measured</span>
+          <span><i className="unv" /> estimate</span>
+          <span><i className="pl" /> planned</span>
+        </div>
+      </div>
+      <aside className="side" aria-label="Details">{side}</aside>
+
+      {wallEdit && editWallRoom && editWall && (
+        <Sheet title={`${editWallRoom.name} — wall ${wallLetter(editWallRoom.walls.indexOf(editWall))}`} onClose={() => setWallEdit(null)} footer={<button className="btn primary" onClick={() => setWallEdit(null)}>Done</button>}>
+          <div className="row between" style={{ marginBottom: '0.5rem' }}>
+            <span className="small muted">Type the measured length of this wall.</span>
+            <UnitToggle system={house.units} />
+          </div>
+          <MeasureInput
+            label="Wall length" letter={wallLetter(editWallRoom.walls.indexOf(editWall))} value={editWall.length} system={house.units} range={RANGES.wall}
+            hint="Measure along the floor, corner to corner."
+            onChange={(m) => tryEdit(editWallRoom, { walls: editWallRoom.walls.map((w) => (w.id === editWall.id ? { ...w, length: m } : w)) }, `Measure ${editWallRoom.name}`)}
+          />
+        </Sheet>
+      )}
+      {pending && <ImpactDialog model={model} pending={pending} onClose={() => setPending(null)} />}
+    </div>
+  );
+}
+
+function ImpactDialog({ model, pending, onClose }: { model: Model; pending: Pending; onClose: () => void }) {
+  const impact: ReturnType<typeof editImpact> = pending.impact;
+  return (
+    <Confirm title="This change affects other parts of the plan" confirmLabel="Apply change" onClose={onClose} onConfirm={() => commit(pending.changes, { undo: pending.label })}>
+      {impact.movedRooms.length > 0 && (
+        <p><strong>Rooms that will shift:</strong> {impact.movedRooms.map((id) => model.rooms.find((r) => r.id === id)?.name).join(', ')}. Their own measurements, names and contents stay as they are.</p>
+      )}
+      {impact.newIssues.length > 0 && (
+        <div className="stack">
+          <strong>New problems this would create:</strong>
+          {impact.newIssues.slice(0, 6).map((i) => <div className="issue" key={i.id}><span>{i.message}</span><span className="fix">{i.fix}</span></div>)}
+        </div>
+      )}
+      <p className="small muted" style={{ marginTop: '0.8rem' }}>You can undo this afterwards, or restore the room from a checkpoint.</p>
+    </Confirm>
+  );
+}

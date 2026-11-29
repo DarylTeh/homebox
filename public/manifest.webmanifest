@@ -1,0 +1,11 @@
+{
+  "name": "HomeBox",
+  "short_name": "HomeBox",
+  "description": "Model your home room by room and find anything in it.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#f6f0e4",
+  "theme_color": "#f6f0e4",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
