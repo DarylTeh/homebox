@@ -20,6 +20,7 @@ More detail (data model, sync protocol, reconstruction pipeline, edge cases): [d
 
 ```
 .gitlab-ci.yml            GitLab Pages pipeline (test + deploy)
+.github/workflows/pages.yml  GitHub Pages pipeline (test + deploy)
 .env.example              Public build-time configuration
 index.html, vite.config.ts
 public/                   icon, web manifest, service worker (offline shell)
@@ -91,6 +92,10 @@ How the Pages specifics are handled:
 | Client-side routes and refresh | The build copies `index.html` to `404.html`. GitLab Pages serves `404.html` for unknown paths, so refreshing `/…/h/<id>/inventory` loads the app, which then routes client-side. (The HTTP status of that response is 404; browsers render it normally.) Once the service worker is installed, navigations are answered from the cached shell. |
 | Custom domain or user/group root site | Set `VITE_BASE_PATH=/` as a CI/CD variable. |
 | Access | Pages visibility is configured in **Settings › General › Visibility**. Even with a private repository, treat the Pages URL as potentially public: the bundle contains no secrets, and without signing in to a configured backend it exposes no house data. |
+
+## Deploying to GitHub Pages
+
+The repository also ships `.github/workflows/pages.yml`, which type-checks, tests, builds with `VITE_BASE_PATH=/<repository>/` and publishes `dist/` with GitHub Actions on every push to `main`. In the repository, **Settings › Pages › Source** must be **GitHub Actions**. GitHub Pages serves `404.html` for unknown paths just as GitLab does, so nested-route refresh works the same way. For the cloud backend, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as repository *variables* (not secrets — they are public values). On GitHub's free plan, Pages requires a public repository.
 
 ## Backend setup (Supabase)
 
