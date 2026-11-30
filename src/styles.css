@@ -375,3 +375,22 @@ details > summary { cursor: pointer; padding: 0.4rem 0; min-height: 40px; displa
 details > summary::before { content: '▸'; color: var(--ink-3); }
 details[open] > summary::before { content: '▾'; }
 details > summary::-webkit-details-marker { display: none; }
+
+/* ---------- refinements ---------- */
+.field .seg { width: fit-content; }
+.plan .opening-mark.swing { stroke-width: 1.5; opacity: 0.45; }
+.plan .obj-label { fill: var(--ink-2); font-weight: 600; }
+.tree button.nested { padding-left: 1.6rem; }
+.tree button[aria-expanded] { font-weight: 600; }
+.place-btn { justify-content: space-between; font-weight: 600; }
+.tree-col { display: none; }
+.desktop-only { display: none; }
+@media (min-width: 900px) {
+  .tree-col { display: grid; }
+  .place-btn { display: none; }
+  .desktop-only { display: block; }
+}
+@media (max-width: 899px) { .list-heading { display: none; } }
+/* Doors are shown as a gap in the wall; the swing arc collided with room names. */
+.plan .opening-mark.swing { display: none; }
+.viewer .whole { position: absolute; left: 10px; bottom: 10px; box-shadow: var(--shadow); }

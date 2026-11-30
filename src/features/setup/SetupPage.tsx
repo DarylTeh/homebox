@@ -125,9 +125,10 @@ export function SetupPage() {
   const step = (params.step as SetupStep | 'review' | undefined) ?? firstOpen ?? 'review';
   const complete = house.setup.status === 'complete';
   const total = STEPS.length;
-  const done = STEPS.filter((s) => by[s].length === 0).length;
   // Capture gates the later steps' usefulness but not access: a draft can be filled in any order.
   const base = `/h/${house.id}/setup`;
+  // A step with nothing to check yet (no rooms recorded) is not "done".
+  const stepDone = (s: SetupStep) => by[s].length === 0 && (s === 'capture' || model.rooms.length > 0);
 
   return (
     <div className="page stack">
@@ -137,20 +138,17 @@ export function SetupPage() {
           <p className="muted small" style={{ margin: 0 }}>
             {complete
               ? issues.length ? `Setup was completed, but ${issues.length} thing${issues.length === 1 ? ' needs' : 's need'} attention after later changes.` : 'Setup is complete. You can still re-record or re-measure rooms here.'
-              : `Draft — ${issues.length} thing${issues.length === 1 ? '' : 's'} left. Saved on this device${pending ? ' (syncing…)' : ''}.`}
+              : `Incomplete draft — ${issues.length} thing${issues.length === 1 ? '' : 's'} left. Saved on this device${pending ? ' (syncing…)' : ''}.`}
           </p>
         </div>
-        <span className={`badge ${complete ? 'ok' : 'warn'}`}>{complete ? 'Complete' : 'Incomplete draft'}</span>
-      </div>
-      <div className="progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label="Setup steps finished">
-        <i style={{ width: `${(done / total) * 100}%` }} />
+        {complete && <span className="badge ok">Complete</span>}
       </div>
       <nav className="steps" aria-label="Setup steps">
         {STEPS.map((s, i) => (
-          <NavLink key={s} to={`${base}/${s}`} className={() => `${step === s ? 'active ' : ''}${by[s].length ? 'todo' : 'done'}`} aria-current={step === s ? 'step' : undefined}>
-            <span className="n">{by[s].length ? i + 1 : <Icon name="check" size={14} />}</span>
+          <NavLink key={s} to={`${base}/${s}`} className={() => `${step === s ? 'active ' : ''}${stepDone(s) ? 'done' : 'todo'}`} aria-current={step === s ? 'step' : undefined}>
+            <span className="n">{stepDone(s) ? <Icon name="check" size={14} /> : i + 1}</span>
             {STEP_LABEL[s]}
-            {by[s].length > 0 && <span className="badge warn" aria-label={`${by[s].length} left`}>{by[s].length}</span>}
+            {by[s].length > 0 && <span className="small muted">{by[s].length} left</span>}
           </NavLink>
         ))}
         <NavLink to={`${base}/review`} className={() => `${step === 'review' ? 'active ' : ''}${issues.length ? '' : 'done'}`}>

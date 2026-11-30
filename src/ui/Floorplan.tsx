@@ -84,7 +84,8 @@ export function Floorplan(p: Props) {
     }
     const bw = Math.max(1000, b.maxX - b.minX);
     const bh = Math.max(1000, b.maxY - b.minY);
-    const pad = 1.28;
+    // A single room gets more margin so the view buttons do not sit on its walls.
+    const pad = room ? 1.55 : 1.28;
     const scale = Math.max((bw * pad) / size.w, (bh * pad) / size.h);
     const w = size.w * scale;
     const h = size.h * scale;
@@ -316,6 +317,18 @@ export function Floorplan(p: Props) {
                     }
                   />
                   {top && <rect className={`hl${top.current ? ' cur' : ''}`} x={-s.w / 2} y={-s.d / 2} width={s.w} height={s.d} rx={30} />}
+                  {(() => {
+                    // Name the piece once it is drawn large enough to hold a few letters.
+                    const turned = (o.rot + pl.rot * 90) % 180 !== 0;
+                    const chars = Math.floor((turned ? s.d : s.w) / px / 5.6);
+                    const name = displayName(o);
+                    if (chars < 5 || (turned ? s.w : s.d) / px < 13) return null;
+                    return (
+                      <text className="obj-label" fontSize={font * 0.8} textAnchor="middle" dominantBaseline="central" transform={`rotate(${-(o.rot + pl.rot * 90)})`}>
+                        {name.length > chars ? name.slice(0, chars - 1) + '…' : name}
+                      </text>
+                    );
+                  })()}
                 </g>
               );
             })}
@@ -393,8 +406,8 @@ export function Floorplan(p: Props) {
               return (
                 <g key={c.id + end.roomId}>
                   <line className="opening" x1={s.x} y1={s.y} x2={t.x} y2={t.y} />
-                  {c.kind === 'door' ? (
-                    <path className="opening-mark" d={`M${s.x} ${s.y} L${s.x + n.x * width} ${s.y + n.y * width} A${width} ${width} 0 0 0 ${t.x} ${t.y}`} opacity={0.55} />
+                  {c.kind === 'door' ? end === c.a && (
+                    <path className="opening-mark swing" d={`M${s.x} ${s.y} L${s.x + n.x * width} ${s.y + n.y * width} A${width} ${width} 0 0 0 ${t.x} ${t.y}`} />
                   ) : (
                     <line className="opening-mark" x1={s.x} y1={s.y} x2={t.x} y2={t.y} strokeDasharray={`${4 * px} ${4 * px}`} />
                   )}

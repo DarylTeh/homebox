@@ -15,12 +15,12 @@ export function RestockPage() {
   const row = (i: Item, isOutRow: boolean) => (
     <li key={i.id} className="row between">
       <span>
-        <strong>{i.name}</strong> {isOutRow ? <span className="badge bad">Out</span> : <span className="badge warn">{formatQty(i.qty, i.unit)} left</span>}
-        <div className="small muted">Goes in {placeOf(i.locationId, index).path}</div>
+        <strong>{i.name}</strong> {isOutRow ? <span className="badge bad">None left</span> : <span className="badge warn">{formatQty(i.qty, i.unit)} left</span>}
+        <div className="small muted">Kept: {placeOf(i.locationId, index).path}</div>
       </span>
       <form className="row nowrap" onSubmit={(e) => { e.preventDefault(); const n = parseFloat((got[i.id] ?? '').replace(',', '.')) || stepFor(i); adjustQty(i, n); setGot({ ...got, [i.id]: '' }); }}>
         <input className="input" style={{ width: '5rem' }} inputMode="decimal" placeholder={String(stepFor(i))} aria-label={`How many ${i.name} did you get`} value={got[i.id] ?? ''} onChange={(e) => setGot({ ...got, [i.id]: e.target.value })} />
-        <button className="btn"><Icon name="check" size={18} /> Restocked</button>
+        <button className="btn"><Icon name="check" size={18} /> Add</button>
       </form>
     </li>
   );
@@ -29,12 +29,12 @@ export function RestockPage() {
     <div className="page stack lg">
       <div>
         <h1 style={{ marginBottom: 0 }}>Restock</h1>
-        <p className="muted">Items that ran out appear here automatically. Enter how many you bought and they go back to where they live.</p>
+        <p className="muted">Anything that has run out or is running low. Enter how many you bought and tap Add.</p>
       </div>
       {out.length + low.length === 0 && <Empty title="Nothing to restock"><p className="small">When an item’s quantity reaches zero, or drops to its low-stock level, it shows up here.</p></Empty>}
       {out.length > 0 && (
         <section className="card">
-          <h2>Out ({out.length})</h2>
+          <h2>None left ({out.length})</h2>
           <ul className="list">{out.map((i) => row(i, true))}</ul>
         </section>
       )}

@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import type { ID, Item } from '../../domain/types';
+import type { ID, Item, Location } from '../../domain/types';
 import { displayName } from '../../domain/factory';
 import { formatQty, parseQuickAdd } from '../../domain/quickAdd';
 import { expiryState, isLowStock, isOut, placeOf } from '../../domain/search';
@@ -20,6 +20,7 @@ function QuickAdd({ model, locationId }: { model: Model; locationId: ID | null }
   const support = useMemo(detectSupport, []);
   const recRef = useRef<{ stop: () => void } | null>(null);
   const where = locationId ? placeOf(locationId, model.index).path : 'No location yet';
+  const chosen = !!locationId;
 
   const start = (source: string) => {
     const parsed = parseQuickAdd(source);
@@ -70,10 +71,12 @@ function QuickAdd({ model, locationId }: { model: Model; locationId: ID | null }
 
   return (
     <section className="card stack" aria-label="Quick add">
-      <label className="label" htmlFor="quick-add">Quick add to: <strong>{where}</strong></label>
+      <label className="label" htmlFor="quick-add">
+        {chosen ? <>Quick add to <strong>{where}</strong></> : <>Quick add <span style={{ fontWeight: 400 }}>— choose a place first, or add now and place the items later</span></>}
+      </label>
       <form className="quickadd" onSubmit={(e) => { e.preventDefault(); start(text); }}>
         <textarea
-          id="quick-add" className="input" value={text} placeholder="5 USB-C cables, 1 box rubber bands, 2 tubs vanilla ice cream" rows={1}
+          id="quick-add" className="input" value={text} placeholder="3 AA batteries, 1 box screws" rows={1}
           onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); start(text); } }}
         />
         {support.speech && (
@@ -95,7 +98,7 @@ function QuickAdd({ model, locationId }: { model: Model; locationId: ID | null }
             </>
           }
         >
-          <p className="small muted">Going to <strong>{where}</strong>. Rows marked in amber were ambiguous — fix the quantity, unit or name if needed.</p>
+          <p className="small muted">{chosen ? <>These go to <strong>{where}</strong>.</> : <>No place is chosen, so these are added without a location.</>} Check the amber rows — the quantity or name was unclear.</p>
           {review.map((e, i) => {
             const merge = e.mergeInto ? model.items.find((x) => x.id === e.mergeInto) : null;
             const candidate = model.items.find((x) => x.name.toLowerCase() === e.name.toLowerCase() && x.unit === e.unit);
@@ -121,6 +124,70 @@ function QuickAdd({ model, locationId }: { model: Model; locationId: ID | null }
   );
 }
 
+/** Rooms, then storage. A piece with several places opens to show them; a piece with one is the place. */
+function PlaceTree({
+  model, filter, onPick, dropOn, dropProps, unplaced,
+}: {
+  model: Model;
+  filter: Filter;
+  onPick: (f: Filter) => void;
+  dropOn: Filter | null;
+  dropProps: (f: Filter) => object;
+  unplaced: number;
+}) {
+  const { rooms, objects, locations, items } = model;
+  const [open, setOpen] = useState<Set<ID>>(new Set());
+  const n = (ids: ID[]) => items.filter((i) => i.locationId && ids.includes(i.locationId)).length;
+  const row = (l: Location, label: string, nested = false) => (
+    <button key={l.id} aria-current={filter === l.id} className={`${nested ? 'nested' : ''}${dropOn === l.id ? ' drop' : ''}`} onClick={() => onPick(l.id)} {...dropProps(l.id)}>
+      <span className="rel">{l.relation === 'inside' ? 'in' : l.relation}</span>
+      <span>{label}{l.provenance === 'planned' ? ' (planned)' : ''}</span>
+      <span className="n">{n([l.id])}</span>
+    </button>
+  );
+  return (
+    <>
+      <button aria-current={filter === 'all'} onClick={() => onPick('all')}>All items <span className="n">{items.length}</span></button>
+      {rooms.map((r) => {
+        const mine = locations.filter((l) => l.roomId === r.id);
+        if (!mine.length) return null;
+        return (
+          <div key={r.id}>
+            <h3>{r.name}</h3>
+            {objects.filter((o) => o.roomId === r.id).map((o) => {
+              const ls = mine.filter((l) => l.objectId === o.id).sort((a, b) => a.index - b.index);
+              if (!ls.length) return null;
+              if (ls.length === 1) return row(ls[0], displayName(o));
+              const isOpen = open.has(o.id) || ls.some((l) => l.id === filter);
+              const toggle = () => setOpen((s) => { const next = new Set(s); if (next.has(o.id)) next.delete(o.id); else next.add(o.id); return next; });
+              return (
+                <div key={o.id}>
+                  <button aria-expanded={isOpen} onClick={toggle} onDragEnter={() => setOpen((s) => new Set(s).add(o.id))}>
+                    <span className="rel" aria-hidden="true">{isOpen ? '▾' : '▸'}</span>
+                    <span>{displayName(o)}{o.provenance === 'planned' ? ' (planned)' : ''}</span>
+                    <span className="n">{n(ls.map((l) => l.id))}</span>
+                  </button>
+                  {isOpen && ls.map((l) => row(l, displayName(l), true))}
+                </div>
+              );
+            })}
+            {mine.filter((l) => !l.objectId).map((l) => row(l, displayName(l)))}
+          </div>
+        );
+      })}
+      {(unplaced > 0 || dropOn === 'none') && (
+        <>
+          <h3>Elsewhere</h3>
+          <button aria-current={filter === 'none'} className={dropOn === 'none' ? 'drop' : ''} onClick={() => onPick('none')} {...dropProps('none')}>
+            <span className="rel">—</span> No location yet <span className="n">{unplaced}</span>
+          </button>
+        </>
+      )}
+      {locations.length === 0 && <p className="small muted">No storage yet. <Link to="../home" relative="path">Add some in House › Edit plan</Link>.</p>}
+    </>
+  );
+}
+
 export function InventoryPage() {
   const model = useModel();
   const { rooms, objects, locations, items, index } = model;
@@ -131,8 +198,8 @@ export function InventoryPage() {
   const [moving, setMoving] = useState<Item | null>(null);
   const [scan, setScan] = useState(false);
   const [dropOn, setDropOn] = useState<Filter | null>(null);
+  const [choosing, setChoosing] = useState(false);
 
-  const count = (id: ID | null) => items.filter((i) => i.locationId === id || (id === null && i.locationId && !index.locations.has(i.locationId))).length;
   const unplaced = items.filter((i) => !i.locationId || !index.locations.has(i.locationId));
   const selected = typeof filter === 'string' && filter !== 'all' && filter !== 'none' ? index.locations.get(filter) ?? null : null;
 
@@ -166,6 +233,7 @@ export function InventoryPage() {
   };
 
   const item = openItem ? items.find((i) => i.id === openItem) : null;
+  const heading = filter === 'all' ? 'All items' : filter === 'none' ? 'No location yet' : placeOf(filter, index).path;
 
   return (
     <div className="page wide stack">
@@ -174,46 +242,22 @@ export function InventoryPage() {
         <button className="btn sm" onClick={() => setScan(true)}><Icon name="barcode" size={16} /> Find by barcode</button>
       </div>
       <div className="inv">
-        <nav className="card tight tree" aria-label="Places">
-          <button aria-current={filter === 'all'} onClick={() => setFilter('all')}>All items <span className="n">{items.length}</span></button>
-          {rooms.map((r) => {
-            const mine = locations.filter((l) => l.roomId === r.id);
-            if (!mine.length) return null;
-            const groups = [...objects.filter((o) => o.roomId === r.id).map((o) => ({ o, ls: mine.filter((l) => l.objectId === o.id).sort((a, b) => a.index - b.index) })), { o: null, ls: mine.filter((l) => !l.objectId) }];
-            return (
-              <div key={r.id}>
-                <h3>{r.name}</h3>
-                {groups.flatMap(({ o, ls }) =>
-                  ls.map((l) => (
-                    <button key={l.id} aria-current={filter === l.id} className={dropOn === l.id ? 'drop' : ''} onClick={() => setFilter(l.id)} {...dropProps(l.id)}>
-                      <span className="rel">{l.relation === 'inside' ? 'in' : l.relation}</span>
-                      <span>{o ? (ls.length === 1 ? displayName(o) : `${displayName(o)} · ${displayName(l)}`) : displayName(l)}{l.provenance === 'planned' ? ' (planned)' : ''}</span>
-                      <span className="n">{count(l.id)}</span>
-                    </button>
-                  )),
-                )}
-              </div>
-            );
-          })}
-          {(unplaced.length > 0 || dropOn === 'none') && (
-            <>
-              <h3>Elsewhere</h3>
-              <button aria-current={filter === 'none'} className={dropOn === 'none' ? 'drop' : ''} onClick={() => setFilter('none')} {...dropProps('none')}>
-                <span className="rel">—</span> No location yet <span className="n">{unplaced.length}</span>
-              </button>
-            </>
-          )}
-          {locations.length === 0 && <p className="small muted">No storage places yet. <Link to="../home" relative="path">Add some in House › Edit plan</Link>.</p>}
+        <nav className="card tight tree tree-col" aria-label="Places">
+          <PlaceTree model={model} filter={filter} onPick={setFilter} dropOn={dropOn} dropProps={dropProps} unplaced={unplaced.length} />
         </nav>
 
         <div className="stack">
+          <button className="btn block place-btn" onClick={() => setChoosing(true)} aria-haspopup="dialog">
+            <span className="grow" style={{ textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis' }}>{heading}</span>
+            <span className="muted small">Change place ▾</span>
+          </button>
           <QuickAdd model={model} locationId={selected?.id ?? null} />
           <div className="row between">
-            <h2 style={{ margin: 0 }}>{filter === 'all' ? 'All items' : filter === 'none' ? 'No location yet' : placeOf(filter, index).path}</h2>
+            <h2 style={{ margin: 0 }} className="list-heading">{heading}</h2>
             <div className="seg" role="group" aria-label="Show">
               <button aria-pressed={flag === 'all'} onClick={() => setFlag('all')}>All</button>
-              <button aria-pressed={flag === 'low'} onClick={() => setFlag('low')}>Low / out</button>
-              <button aria-pressed={flag === 'expiring'} onClick={() => setFlag('expiring')}>Expiring</button>
+              <button aria-pressed={flag === 'low'} onClick={() => setFlag('low')}>Running low</button>
+              <button aria-pressed={flag === 'expiring'} onClick={() => setFlag('expiring')}>Expiring soon</button>
             </div>
           </div>
           {shown.length === 0 ? (
@@ -229,7 +273,7 @@ export function InventoryPage() {
                   <div key={i.id} className="item" role="listitem" draggable onDragStart={(e) => e.dataTransfer.setData('text/plain', i.id)}>
                     <div>
                       <button className="title" onClick={() => setOpenItem(i.id)}>{i.name}</button>{' '}
-                      {isOut(i) && <span className="badge bad">Out</span>}
+                      {isOut(i) && <span className="badge bad">None left</span>}
                       {isLowStock(i) && <span className="badge warn">Low</span>}
                       {exp === 'expired' && <span className="badge bad">Expired</span>}
                       {exp === 'soon' && <span className="badge warn">Expires {i.expiry}</span>}
@@ -243,20 +287,27 @@ export function InventoryPage() {
                         <output aria-live="polite">{formatQty(i.qty, i.unit)}</output>
                         <button onClick={() => adjustQty(i, step)} aria-label={`Add ${step}`}>+</button>
                       </div>
-                      <button className="btn icon" onClick={() => setMoving(i)} aria-label={`Move ${i.name}`} title="Move"><Icon name="move" /></button>
+                      <button className="btn sm" onClick={() => setMoving(i)} aria-label={`Move ${i.name} to another place`}>Move</button>
                     </div>
                   </div>
                 );
               })}
             </div>
           )}
-          <p className="small muted">This list never moves furniture or changes the plan. On a computer you can also drag an item onto a place on the left.</p>
+          <p className="small muted desktop-only">Tip: drag an item onto a place on the left to move it.</p>
         </div>
       </div>
 
       {item && <ItemSheet key={item.id} item={item} index={index} onClose={() => setOpenItem(null)} />}
       {moving && <LocationPicker index={index} current={moving.locationId} onPick={(id, label) => moveItem(moving, id, label)} onClose={() => setMoving(null)} />}
       {scan && <BarcodeScanner onCode={onBarcode} onClose={() => setScan(false)} />}
+      {choosing && (
+        <Sheet title="Show items in…" onClose={() => setChoosing(false)}>
+          <div className="tree">
+            <PlaceTree model={model} filter={filter} onPick={(f) => { setFilter(f); setChoosing(false); }} dropOn={null} dropProps={() => ({})} unplaced={unplaced.length} />
+          </div>
+        </Sheet>
+      )}
     </div>
   );
 }

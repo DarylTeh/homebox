@@ -67,7 +67,7 @@ function GlobalSearch({ locked, root }: { locked: boolean; root: string }) {
         type="search"
         value={q}
         disabled={locked}
-        placeholder={locked ? 'Finish setup to search' : 'Find an item, room or place'}
+        placeholder={locked ? 'Finish setup to search' : 'Find an item, room or storage'}
         aria-label="Search the house"
         onChange={(e) => go(e.target.value)}
       />
@@ -123,8 +123,9 @@ export function Shell() {
           <span className="house-name">{house.name}</span>
         </Link>
         <GlobalSearch locked={!complete} root={root} />
-        <button className="btn ghost icon sm" onClick={undo} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl+Z)"><Icon name="undo" size={18} /></button>
-        <button className="btn ghost icon sm" onClick={redo} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><Icon name="redo" size={18} /></button>
+        {/* Only shown when there is something to undo or redo, to keep the bar quiet. */}
+        {canUndo && <button className="btn ghost icon sm" onClick={undo} aria-label="Undo" title="Undo (Ctrl+Z)"><Icon name="undo" size={18} /></button>}
+        {canRedo && <button className="btn ghost icon sm" onClick={redo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><Icon name="redo" size={18} /></button>}
         <SyncStatus />
       </header>
       <div className="body">

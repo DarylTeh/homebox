@@ -14,7 +14,7 @@ export function LocationPicker({ index, current, onPick, onClose }: { index: Sea
   const rooms = [...index.rooms.values()].sort((a, b) => a.order - b.order);
   const locs = [...index.locations.values()];
   return (
-    <Sheet title="Move to…" onClose={onClose}>
+    <Sheet title="Move to another place" onClose={onClose}>
       <div className="tree">
         {rooms.map((r) => {
           const mine = locs.filter((l) => l.roomId === r.id).sort((a, b) => (a.objectId ?? '').localeCompare(b.objectId ?? '') || a.index - b.index);
@@ -136,7 +136,9 @@ export function ItemSheet({ item, index, onClose }: { item: Item; index: SearchI
     saveItem(item, {
       name: f.name.trim() || item.name,
       aliases: f.aliases.split(',').map((a) => a.trim()).filter(Boolean),
-      category: f.category.trim(), qty: isFinite(qty) && qty >= 0 ? qty : item.qty, unit: f.unit.trim(), qtyKind: f.qtyKind,
+      category: f.category.trim(), qty: isFinite(qty) && qty >= 0 ? qty : item.qty, unit: f.unit.trim(),
+      // A weight, volume or length is a measured amount; anything else is a count.
+      qtyKind: ['g', 'kg', 'mg', 'ml', 'l', 'cl', 'oz', 'lb', 'm', 'cm', 'mm'].includes(f.unit.trim().toLowerCase()) ? 'measure' : 'count',
       lowStockAt: low !== null && isFinite(low) ? low : null, expiry: f.expiry || null, size: f.size.trim(), specs: f.specs.trim(), barcode: f.barcode.trim(), notes: f.notes.trim(),
     });
     onClose();
@@ -164,20 +166,13 @@ export function ItemSheet({ item, index, onClose }: { item: Item; index: SearchI
       <p className="small muted">{placeOf(item.locationId, index).path}</p>
       {text('name', 'Name', { required: true })}
       <div className="grid-2">
-        {text('qty', item.qtyKind === 'measure' ? 'Amount' : 'Quantity', { inputMode: 'decimal' })}
-        {text('unit', 'Unit (optional)', { placeholder: 'box, pair, g, ml…', list: 'unit-list' })}
-        <label className="field">
-          <span className="label">Counted or measured</span>
-          <select className="input" value={f.qtyKind} onChange={(e) => set('qtyKind', e.target.value)}>
-            <option value="count">A count (3 cables)</option>
-            <option value="measure">A measured amount (500 g)</option>
-          </select>
-        </label>
+        {text('qty', 'How many / how much', { inputMode: 'decimal' })}
+        {text('unit', 'Counted in (optional)', { placeholder: 'box, pair, g, ml…', list: 'unit-list' })}
         {text('category', 'Category', { list: 'cat-list', placeholder: 'Food, Electronics…' })}
       </div>
       <datalist id="cat-list">{categories.map((c) => <option key={c} value={c} />)}</datalist>
       <datalist id="unit-list">{['box', 'pack', 'pair', 'bottle', 'tub', 'roll', 'g', 'kg', 'ml', 'l', 'm'].map((u) => <option key={u} value={u} />)}</datalist>
-      {text('aliases', 'Other names people search for (comma separated)', { placeholder: 'charger cable, type c' })}
+      {text('aliases', 'Also known as (comma separated)', { placeholder: 'charger cable, type c' })}
 
       {shown.has('expiry') && text('expiry', OPT_LABEL.expiry, { type: 'date' })}
       {shown.has('lowStockAt') && text('lowStockAt', `${OPT_LABEL.lowStockAt}: warn at or below`, { inputMode: 'decimal', placeholder: 'e.g. 2' })}

@@ -5,7 +5,7 @@ import { buildSample } from './sample';
 import { closureError, dragWall, layoutHouse } from './geometry';
 import { setupIssues, type SetupInput } from './validation';
 import { applyEvent } from './sync';
-import { buildIndex, searchItems } from './search';
+import { buildIndex, searchItems, searchPlaces } from './search';
 import { base, entered, estimate, makeConnection, makeRoom, makeWalls } from './factory';
 import type { Connection, Entity, House, Item, Location, Room, StorageObject, SyncEvent } from './types';
 
@@ -160,6 +160,23 @@ describe('search', () => {
     expect(usb.place.path).toBe('Entryway → Entryway table');
     expect(searchItems('type c', items, ix)[0].item.name).toBe('USB-C cable');
     expect(searchItems('wardrobe', items, ix).map((r) => r.item.name)).toContain('Passport');
+    const names = (q: string) => searchItems(q, items, ix).map((r) => r.item.name);
+    // plurals, hyphens, run-together words and typos
+    expect(names('cables')).toEqual(['HDMI cable', 'USB-C cable']);
+    expect(names('battery')).toEqual(['AA batteries']);
+    expect(names('usbc')).toEqual(['USB-C cable']);
+    expect(names('ice-cream')).toEqual(['Vanilla ice cream']);
+    expect(names('icecream')).toEqual(['Vanilla ice cream']);
+    expect(names('pasport')).toEqual(['Passport']);
+    expect(names('milk fridge')).toEqual(['Milk']);
+    expect(names('zzz')).toEqual([]);
+    // an exact name outranks a looser match
+    expect(names('rice')[0]).toBe('Rice');
+    // places are found even when nothing is stored there
+    expect(searchPlaces('shoe rack', ix)[0].label).toBe('Entryway → Shoe rack');
+    expect(searchPlaces('kitchen', ix).map((p) => p.kind)).toEqual(['room']);
+    expect(searchPlaces('kitchen fridge', ix)[0].label).toBe('Kitchen → Fridge');
+    expect(searchPlaces('freezer', ix)[0].label).toBe('Kitchen → Fridge · Freezer');
     rooms[0].name = 'Hall';
     expect(searchItems('hall', items, buildIndex(rooms, of<StorageObject>('storageObject'), of<Location>('location'))).length).toBeGreaterThan(0);
   });

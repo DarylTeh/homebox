@@ -5,7 +5,7 @@ import { dragWall, roomArea, wallLen, wallLetter } from '../../domain/geometry';
 import { base, displayName, estimate } from '../../domain/factory';
 import { formatArea, formatLength } from '../../domain/units';
 import { RANGES, type editImpact } from '../../domain/validation';
-import { placeOf, searchItems } from '../../domain/search';
+import { placeOf, placePhrase, searchItems, searchPlaces, type PlaceResult } from '../../domain/search';
 import { formatQty } from '../../domain/quickAdd';
 import { commit, currentIds, notify, useStore, type Change } from '../../data/store';
 import { useList, useModel, type Model } from '../../data/hooks';
@@ -20,9 +20,10 @@ const House3D = lazy(() => import('../../ui/House3D'));
 
 type Pending = { changes: Change[]; impact: NonNullable<ReturnType<typeof planRoomEdit>['impact']>; label: string };
 
-function ItemsAt({ model, locationIds, title }: { model: Model; locationIds: ID[]; title: string }) {
+function ItemsAt({ model, locationIds, title, excludeId }: { model: Model; locationIds: ID[]; title: string; excludeId?: ID }) {
   const set = new Set(locationIds);
-  const items = model.items.filter((i) => i.locationId && set.has(i.locationId));
+  const items = model.items.filter((i) => i.locationId && set.has(i.locationId) && i.id !== excludeId);
+  if (excludeId && items.length === 0) return null;
   const multi = locationIds.length > 1;
   return (
     <section className="stack" aria-label={title}>
@@ -39,7 +40,7 @@ function ItemsAt({ model, locationIds, title }: { model: Model; locationIds: ID[
                   <strong>{i.name}</strong>
                   {multi && l && <span className="small muted"> · {l.relation === 'inside' ? 'in' : l.relation} {displayName(l)}</span>}
                 </span>
-                <span className={`badge${i.qty <= 0 ? ' bad' : ''}`}>{i.qty <= 0 ? 'Out' : formatQty(i.qty, i.unit)}</span>
+                <span className={`badge${i.qty <= 0 ? ' bad' : ''}`}>{i.qty <= 0 ? 'None left' : formatQty(i.qty, i.unit)}</span>
               </li>
             );
           })}
@@ -164,18 +165,23 @@ export default function HomePage() {
   const [roomId, setRoomId] = useState<ID | null>(null);
   const [objectId, setObjectId] = useState<ID | null>(null);
   const [locationId, setLocationId] = useState<ID | null>(null);
-  const [cur, setCur] = useState(0);
+  /** Index of the result the user picked; -1 while the whole house is shown with every match. */
+  const [cur, setCur] = useState(-1);
   const [wallEdit, setWallEdit] = useState<{ roomId: ID; wallId: ID } | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
 
   const results = useMemo(() => searchItems(q, items, index), [q, items, index]);
-  useEffect(() => setCur(0), [q]);
-  const current = results[Math.min(cur, results.length - 1)] ?? null;
-
-  // Keep the selected room in step with the current search result.
+  const places = useMemo(() => searchPlaces(q, index), [q, index]);
+  // A new search starts zoomed out so every match is visible at once.
   useEffect(() => {
-    if (q && current?.place.room) setRoomId(current.place.room.id);
-  }, [q, current?.item.id]); // eslint-disable-line react-hooks/exhaustive-deps
+    setCur(-1);
+    if (q) {
+      setRoomId(null);
+      setObjectId(null);
+      setLocationId(null);
+    }
+  }, [q]);
+  const current = cur >= 0 ? results[Math.min(cur, results.length - 1)] ?? null : null;
 
   const highlights: Highlight[] = useMemo(() => {
     const out = new Map<ID, Highlight>();
@@ -207,6 +213,22 @@ export default function HomePage() {
     setLocationId(null);
     const i = results.findIndex((r) => r.place.object?.id === id);
     if (i >= 0) setCur(i);
+  };
+  /** Go to one result: its room, its exact place, and its marker. */
+  const pick = (i: number) => {
+    const n = ((i % results.length) + results.length) % results.length;
+    const r = results[n];
+    if (!r) return;
+    if (r.item.locationId && index.locations.has(r.item.locationId)) selectLocation(r.item.locationId);
+    setCur(n);
+  };
+  const openPlace = (p: PlaceResult) => {
+    if (p.kind === 'room') {
+      setRoomId(p.id);
+      setObjectId(null);
+      setLocationId(null);
+    } else if (p.kind === 'object') selectObject(p.id);
+    else selectLocation(p.id);
   };
   const selectRoom = (id: ID) => {
     setRoomId(id === roomId && !q ? null : id);
@@ -248,49 +270,61 @@ export default function HomePage() {
 
   if (!house) return null;
   const attention = model.issues.length;
+  const hasEstimates = rooms.some((r) => r.walls.some((w) => !w.length.verified));
+  const hasPlanned = objects.some((o) => o.provenance === 'planned');
 
   const side = (() => {
     if (q) {
+      const approx = results.length > 0 && !!results[0].approximate;
+      const total = results.length;
       return (
         <div className="stack">
-          <div className="row between">
-            <h2 style={{ margin: 0 }}>{results.length} result{results.length === 1 ? '' : 's'} for “{q}”</h2>
-            <button className="btn ghost sm" onClick={() => setParams({})}>Clear</button>
+          <div className="row between nowrap">
+            <h2 style={{ margin: 0 }}>
+              {total === 0 ? `Nothing called “${q}”` : approx ? `No exact match for “${q}”` : `${total} item${total === 1 ? '' : 's'} match${total === 1 ? 'es' : ''} “${q}”`}
+            </h2>
+            {total > 1 && (
+              <span className="row nowrap" style={{ gap: 4 }}>
+                <button className="btn icon sm" onClick={() => pick(cur < 0 ? total - 1 : cur - 1)} aria-label="Previous match"><Icon name="left" size={16} /></button>
+                <button className="btn icon sm" onClick={() => pick(cur + 1)} aria-label="Next match"><Icon name="right" size={16} /></button>
+              </span>
+            )}
           </div>
-          {!online && <p className="small muted">You are offline. Search works on the copy saved on this device.</p>}
-          {results.length === 0 ? (
-            <Empty title="Nothing found">
-              <p className="small">Try a shorter word, another name for it, or the room it might be in. Items, aliases, categories, details, rooms and place names are all searched.</p>
+          {!online && <p className="small muted" style={{ margin: 0 }}>Offline — searching the copy saved on this device.</p>}
+          {approx && <p className="small muted" style={{ margin: 0 }}>Did you mean one of these?</p>}
+          {total > 0 && (
+            <div className="stack" role="list" aria-label="Matching items">
+              {results.map((r, i) => (
+                <button key={r.item.id} role="listitem" className={`result${current?.item.id === r.item.id ? ' cur' : ''}`} aria-current={current?.item.id === r.item.id} onClick={() => pick(i)}>
+                  <span className="num" aria-hidden="true">{i + 1}</span>
+                  <span className="grow">
+                    <span className="name">{r.item.name} · {r.item.qty <= 0 ? 'none left' : formatQty(r.item.qty, r.item.unit)}</span>
+                    <span className="where" style={{ display: 'block' }}>{r.place.path}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+          {current?.place.location && (
+            <ItemsAt model={model} locationIds={[current.place.location.id]} excludeId={current.item.id} title={`Also ${placePhrase(current.place)}`} />
+          )}
+          {current && !current.place.location && <p className="small muted">{current.item.name} has no place yet, so there is nothing to show on the plan. Give it one in the inventory.</p>}
+          {places.length > 0 && (
+            <section className="stack" aria-label="Matching rooms and storage">
+              <h3 style={{ margin: 0 }}>{total ? 'Rooms and storage' : 'Rooms and storage with that name'}</h3>
+              {places.map((p) => (
+                <button key={p.kind + p.id} className="result" onClick={() => openPlace(p)}>
+                  <Icon name={p.kind === 'room' ? 'home' : 'box'} size={18} />
+                  <span className="grow"><span className="name">{p.label}</span></span>
+                </button>
+              ))}
+            </section>
+          )}
+          {total === 0 && places.length === 0 && (
+            <Empty title="No items, rooms or storage match">
+              <p className="small">Try one word, or another name for it. Names, other names, categories, details and where things are kept are all searched.</p>
               <Link className="btn sm" to="../inventory" relative="path">Add it to the inventory</Link>
             </Empty>
-          ) : (
-            <>
-              {results.length > 1 && (
-                <div className="row">
-                  <button className="btn sm" onClick={() => setCur((c) => (c - 1 + results.length) % results.length)} aria-label="Previous result"><Icon name="left" size={16} /> Previous</button>
-                  <span className="small muted">{Math.min(cur, results.length - 1) + 1} of {results.length}</span>
-                  <button className="btn sm" onClick={() => setCur((c) => (c + 1) % results.length)} aria-label="Next result">Next <Icon name="right" size={16} /></button>
-                </div>
-              )}
-              <div className="stack" role="list" aria-label="Search results">
-                {results.map((r, i) => (
-                  <button
-                    key={r.item.id} role="listitem" className={`result${current?.item.id === r.item.id ? ' cur' : ''}`} aria-current={current?.item.id === r.item.id}
-                    onClick={() => { setCur(i); if (r.item.locationId) selectLocation(r.item.locationId); }}
-                  >
-                    <span className="num" aria-hidden="true">{i + 1}</span>
-                    <span className="grow">
-                      <span className="name">{r.item.name} · {r.item.qty <= 0 ? 'out' : formatQty(r.item.qty, r.item.unit)}</span>
-                      <span className="where" style={{ display: 'block' }}>{r.place.path}</span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-              {current?.place.location && (
-                <ItemsAt model={model} locationIds={[current.place.location.id]} title={`Also ${current.place.relation} ${current.place.object ? displayName(current.place.object) + ' · ' : ''}${displayName(current.place.location)}`} />
-              )}
-              {current && !current.place.location && <p className="small muted">This item has no place yet, so there is nothing to highlight. Give it one in the inventory.</p>}
-            </>
           )}
         </div>
       );
@@ -319,12 +353,12 @@ export default function HomePage() {
         <div className="stack">
           <div className="row between">
             <h2 style={{ margin: 0 }}>{room.name}</h2>
-            <button className="btn ghost sm" onClick={() => setRoomId(null)}>Whole house</button>
+
           </div>
           <p className="small muted" style={{ margin: 0 }}>
             {formatArea(roomArea(room), house.units)} · ceiling {formatLength(room.ceiling.mm, house.units)} · {house.levels.find((l) => l.id === room.levelId)?.name}
           </p>
-          {here.length + zones.length === 0 && <p className="small muted">No storage in this room yet. Switch to “Edit plan” to add some.</p>}
+          {here.length + zones.length === 0 && <p className="small muted">No storage in this room yet. Use “Edit plan” to add some.</p>}
           <div className="stack">
             {here.map((o) => (
               <button key={o.id} className="result" onClick={() => selectObject(o.id)}>
@@ -379,7 +413,7 @@ export default function HomePage() {
         ) : (
           <Floorplan
             rooms={rooms} connections={connections} layout={layout} system={house.units} objects={objects} locations={locations}
-            selectedRoomId={roomId} selectedObjectId={objectId} highlights={highlights} showDims={editing || !!roomId} fitRoomId={roomId}
+            selectedRoomId={roomId} selectedObjectId={objectId} highlights={highlights} showDims={editing} fitRoomId={roomId}
             editable={editing} onSelectRoom={selectRoom} onSelectObject={selectObject} onSelectLocation={selectLocation}
             onSelectWall={editing ? (r, w) => setWallEdit({ roomId: r, wallId: w }) : undefined}
             onDragWall={editing ? onDragWall : undefined}
@@ -389,19 +423,22 @@ export default function HomePage() {
         <div className="overlay">
           <div className="seg" role="group" aria-label="View">
             <button aria-pressed={!show3d} onClick={() => changeView('2d')}><Icon name="layers" size={16} /> Plan</button>
-            <button aria-pressed={show3d} disabled={no3d || editing} title={editing ? '3D is view-only; switch to Find to use it' : undefined} onClick={() => changeView('3d')}><Icon name="cube" size={16} /> 3D</button>
+            <button aria-pressed={show3d} disabled={no3d || editing} title={editing ? '3D is for looking only; switch to View to use it' : undefined} onClick={() => changeView('3d')}><Icon name="cube" size={16} /> 3D</button>
           </div>
           <div className="seg" role="group" aria-label="Mode">
-            <button aria-pressed={!editing} onClick={() => setMode('store')} title="Find and store things. Nothing in the plan can be moved.">Find</button>
+            <button aria-pressed={!editing} onClick={() => setMode('store')} title="Look around and find things. Nothing in the plan can be moved.">View</button>
             <button aria-pressed={editing} onClick={() => { setMode('edit'); if (q) setParams({}); }}><Icon name="edit" size={16} /> Edit plan</button>
           </div>
         </div>
-        <div className="legend" aria-hidden="true">
-          {room && <strong>{room.name}</strong>}
-          <span><i /> measured</span>
-          <span><i className="unv" /> estimate</span>
-          <span><i className="pl" /> planned</span>
-        </div>
+        {roomId && !editing && (
+          <button className="btn sm whole" onClick={() => { setRoomId(null); setObjectId(null); setLocationId(null); setCur(-1); }}>Show whole house</button>
+        )}
+        {(hasEstimates || hasPlanned) && !roomId && (
+          <div className="legend" aria-hidden="true">
+            {hasEstimates && <span><i className="unv" /> not measured yet</span>}
+            {hasPlanned && <span><i className="pl" /> planned, not real yet</span>}
+          </div>
+        )}
       </div>
       <aside className="side" aria-label="Details">{side}</aside>
 

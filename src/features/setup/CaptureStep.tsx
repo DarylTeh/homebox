@@ -172,7 +172,7 @@ export function CaptureStep({ model }: { model: Model }) {
   }
 
   const uploadTradeoff =
-    'Trade-off: with an uploaded video you mark the rooms afterwards while watching it, which takes a little longer, and HomeBox cannot warn you about dark or shaky footage while you film. The video and the measuring steps are still required.';
+    'You then mark the rooms while watching it, which takes a little longer, and HomeBox cannot warn you about dark or shaky footage while you film. Measuring every room is still required.';
 
   /* ---------- no walk-through yet ---------- */
   if (!session) {
@@ -182,30 +182,8 @@ export function CaptureStep({ model }: { model: Model }) {
         <section className="card raised stack">
           <h2>Walk through the whole house</h2>
           <p>
-            Start in any room and walk through every room once with the camera recording. Each time you go through a doorway, tap <strong>Next room</strong>. You can name rooms as you go or afterwards.
+            Walk through every room once with the camera recording, and tap <strong>Next room</strong> each time you go through a doorway. Straight afterwards you measure each room, so have a tape or laser measure ready.
           </p>
-          <ul className="small muted" style={{ margin: 0, paddingLeft: '1.2rem' }}>
-            <li>Move steadily; pan slowly so every wall and doorway is in view for a moment.</li>
-            <li>Turn the lights on and keep doors open.</li>
-            <li>You can pause. Every room is saved as you go, so an interruption only costs the room you were in.</li>
-            <li>Have a tape or laser measure ready: you will measure each room straight after the walk.</li>
-          </ul>
-          {(guide.battery || guide.storage) && <p className="small muted">{[guide.battery, guide.storage].filter(Boolean).join(' ')}</p>}
-
-          <div className="callout info small">
-            <strong>What the video is for.</strong> It makes setup fast: it records which rooms exist, how they connect, and gives you reference pictures while measuring. It does <em>not</em> produce exact dimensions or a photorealistic model — you enter the measurements yourself in the next steps. Video is recorded without sound.
-          </div>
-
-          {canUpload ? (
-            <label className="row nowrap" style={{ alignItems: 'flex-start' }}>
-              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ width: 22, height: 22, marginTop: 2 }} />
-              <span className="small">
-                <strong>Also upload the video to this house’s private cloud storage</strong> (optional). Only members of this house can access it. It is kept until someone deletes it in Settings › Video, which removes it from the cloud and this device. Leave unticked to keep the video on this device only.
-              </span>
-            </label>
-          ) : (
-            <p className="small muted">The video stays in this browser on this device. Nothing is uploaded. You can delete it at any time in Settings › Video.</p>
-          )}
 
           {error && <div className="callout bad" role="alert">{error}</div>}
           {progress !== null && (
@@ -218,13 +196,41 @@ export function CaptureStep({ model }: { model: Model }) {
           <button className="btn primary lg" onClick={() => void startLive(null)} disabled={progress !== null}>
             <Icon name="video" /> Start the walk-through
           </button>
-          <p className="small muted">Your browser will ask for camera permission when you tap the button.</p>
+          <p className="small muted" style={{ margin: 0 }}>
+            Your browser will ask to use the camera. Video is recorded without sound{canUpload ? '.' : ' and stays on this device.'}
+          </p>
+
+          {canUpload && (
+            <label className="row nowrap" style={{ alignItems: 'flex-start' }}>
+              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} style={{ width: 22, height: 22, marginTop: 2 }} />
+              <span className="small">
+                <strong>Also upload the video to this house’s private cloud storage</strong> (optional). Only members of this house can access it. It is kept until someone deletes it in Settings › Video, which removes it from the cloud and this device.
+              </span>
+            </label>
+          )}
+
+          <details>
+            <summary>Tips for a good recording</summary>
+            <ul className="small muted" style={{ margin: 0, paddingLeft: '1.2rem' }}>
+              <li>Move steadily and pan slowly, so every wall and doorway is in view for a moment.</li>
+              <li>Turn the lights on and keep doors open.</li>
+              <li>You can pause. Each room is saved as you go, so an interruption only costs the room you were in.</li>
+              {guide.battery && <li>{guide.battery}</li>}
+              {guide.storage && <li>{guide.storage}</li>}
+            </ul>
+          </details>
+          <details>
+            <summary>What the video is used for</summary>
+            <p className="small muted" style={{ margin: 0 }}>
+              It records which rooms exist and how they connect, and gives you reference pictures while measuring. It does not produce exact dimensions or a photorealistic model — you type the measurements in the next steps. You can delete the video at any time in Settings › Video.
+            </p>
+          </details>
         </section>
 
         <section className="card stack">
           <h3>Camera not available here?</h3>
           <p className="small">
-            Record one continuous video of the whole house with your phone’s camera app, then select it here. {uploadTradeoff}
+            Record one continuous video of the whole house with your phone’s camera app, then choose it here. {uploadTradeoff}
           </p>
           <div><button className="btn" onClick={() => pick(null)} disabled={progress !== null}><Icon name="upload" /> Use a recorded house video</button></div>
         </section>

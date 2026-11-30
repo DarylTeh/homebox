@@ -69,6 +69,8 @@ export function HousesPage() {
   const [name, setName] = useState('');
   const [units, setUnits] = useState<UnitSystem>('metric');
   const [busy, setBusy] = useState(false);
+  const [adding, setAdding] = useState(false);
+  const showNew = adding || houses.length === 0;
 
   const create = async (sample: boolean) => {
     if (!user) return;
@@ -126,6 +128,13 @@ export function HousesPage() {
               </section>
             )}
 
+            {!showNew && (
+              <div className="row">
+                <button className="btn" onClick={() => setAdding(true)}><Icon name="plus" /> Set up another house</button>
+                <Link className="btn ghost" to="/join">Join with a code</Link>
+              </div>
+            )}
+            {showNew && (<>
             <section className="card stack" aria-label="Create a house">
               <h2>Set up a new house</h2>
               <p className="muted">
@@ -153,6 +162,7 @@ export function HousesPage() {
               <p className="muted small">Load a small, fully measured demo flat with storage and inventory to try search, the 3D view and Quick Add. It is clearly marked as sample data.</p>
               <div><button className="btn" onClick={() => void create(true)} disabled={busy}>Load sample house</button></div>
             </section>
+            </>)}
 
             <p className="small muted row between">
               <span>Signed in as {user.displayName}{user.email ? ` (${user.email})` : ''}</span>

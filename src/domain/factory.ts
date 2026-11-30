@@ -89,11 +89,11 @@ export const STORAGE_TEMPLATES: StorageTemplate[] = [
   { kind: 'shelf', label: 'Shelf unit', size: { w: 900, d: 300, h: 1800 }, locations: [on('Shelf 1'), on('Shelf 2'), on('Shelf 3'), on('Shelf 4')] },
   { kind: 'rack', label: 'Rack', size: { w: 1000, d: 400, h: 1600 }, locations: [on('Level 1'), on('Level 2'), on('Level 3')] },
   { kind: 'shoe_rack', label: 'Shoe rack', size: { w: 700, d: 300, h: 600 }, locations: [on('Row 1'), on('Row 2'), on('Top')] },
-  { kind: 'fridge', label: 'Fridge', size: { w: 600, d: 650, h: 1700 }, locations: [inside('Freezer'), inside('Fridge shelves'), inside('Door')] },
+  { kind: 'fridge', label: 'Fridge', size: { w: 600, d: 650, h: 1700 }, locations: [inside('Freezer'), inside('Shelves'), inside('Door')] },
   { kind: 'bin', label: 'Bin / box', size: { w: 400, d: 300, h: 300 }, locations: [inside('Inside')] },
   { kind: 'basket', label: 'Basket', size: { w: 350, d: 250, h: 200 }, locations: [inside('Inside')] },
   { kind: 'table', label: 'Table', size: { w: 1200, d: 700, h: 750 }, locations: [on('Tabletop')] },
-  { kind: 'counter', label: 'Counter', size: { w: 1800, d: 600, h: 900 }, locations: [on('Countertop'), inside('Underneath')] },
+  { kind: 'counter', label: 'Counter', size: { w: 1800, d: 600, h: 900 }, locations: [on('Countertop'), inside('Cupboard below')] },
   { kind: 'custom', label: 'Custom', size: { w: 600, d: 400, h: 600 }, locations: [inside('Inside')] },
 ];
 
