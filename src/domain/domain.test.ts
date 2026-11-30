@@ -5,7 +5,8 @@ import { buildSample } from './sample';
 import { closureError, dragWall, layoutHouse } from './geometry';
 import { setupIssues, type SetupInput } from './validation';
 import { applyEvent } from './sync';
-import { leftToRight, selectStorage, type RawDetection } from './storageDetect';
+import { CLUTTER_PROMPTS, STORAGE_PROMPTS, leftToRight, selectStorage, type RawDetection } from './storageDetect';
+import { MESSY_BEDROOM, WARDROBE_BEDROOM, WORKSHOP_BENCH, type Row } from './storageDetect.fixtures';
 import { buildIndex, searchItems, searchPlaces } from './search';
 import { base, entered, estimate, makeConnection, makeRoom, makeWalls } from './factory';
 import type { Connection, Entity, House, Item, Location, Room, StorageObject, SyncEvent } from './types';
@@ -181,6 +182,37 @@ describe('storage detection', () => {
     expect(found.find((c) => c.id === woodShelf.onTopOf)?.label).toBe('desk');
     expect(found.find((c) => c.id === whiteDrawers.onTopOf)?.label).toBe('drawer unit');
     expect(found.filter((c) => c.onTopOf === null).map((c) => c.label).sort()).toEqual(['desk', 'drawer unit', 'table']);
+  });
+});
+
+describe('storage detection on real cluttered rooms', () => {
+  const all = [...STORAGE_PROMPTS.map((p) => p.prompt), ...CLUTTER_PROMPTS];
+  const toRaw = (rows: Row[]): RawDetection[] =>
+    rows.map(([label, score, x0, y0, x1, y1]) => ({ label: all.find((p) => p.replace(/^(an?|the) /, '') === label.replace(/^the /, '')) ?? label, score, box: { x0, y0, x1, y1 } }));
+  const summary = (rows: Row[]) => leftToRight(selectStorage(toRaw(rows))).map((c) => `${c.kind}@${c.box.x0.toFixed(2)}`);
+
+  it('bedroom: keeps the wardrobe, chest of drawers and bedside cabinet; drops the mirror, bed, rug and a blob', () => {
+    expect(summary(WARDROBE_BEDROOM)).toEqual(['drawers@0.08', 'cupboard@0.54', 'drawers@0.72']);
+  });
+
+  it('workshop: one bank of drawers is one piece, next to the bench', () => {
+    const found = leftToRight(selectStorage(toRaw(WORKSHOP_BENCH)));
+    expect(found.map((c) => c.kind)).toEqual(['table', 'drawers']);
+    const drawers = found[1].box;
+    expect(drawers.y0).toBeLessThan(0.6); // joined from the separate drawer boxes
+    expect(drawers.y1).toBeGreaterThan(0.9);
+  });
+
+  it('messy bedroom: one dresser is not counted three times, and a door is not a wardrobe', () => {
+    expect(summary(MESSY_BEDROOM)).toEqual(['table@0.08', 'shelf@0.45']);
+  });
+
+  it('ignores slivers at the edge of the photo and boxes around the whole picture', () => {
+    const junk: RawDetection[] = [
+      { label: 'a cabinet', score: 0.5, box: { x0: 0, y0: 0.2, x1: 0.09, y1: 0.9 } },
+      { label: 'a shelving unit', score: 0.5, box: { x0: 0, y0: 0, x1: 0.99, y1: 0.98 } },
+    ];
+    expect(selectStorage(junk)).toEqual([]);
   });
 });
 

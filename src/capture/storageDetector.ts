@@ -15,6 +15,8 @@ export interface StorageDetector {
   /** Approximate one-time download, for the consent text. */
   readonly downloadMb: number;
   detect(image: Blob, onProgress?: (p: DetectProgress) => void): Promise<StorageCandidate[]>;
+  /** Unfiltered detector output, for testing the filtering rules against real photos. */
+  detectRaw?(image: Blob, onProgress?: (p: DetectProgress) => void): Promise<RawDetection[]>;
 }
 
 export interface DetectProgress {
@@ -42,6 +44,10 @@ export const onDeviceStorageDetector: StorageDetector = {
   downloadMb: 155,
 
   async detect(image, onProgress) {
+    return selectStorage(await this.detectRaw!(image, onProgress));
+  },
+
+  async detectRaw(image, onProgress) {
     if (!pipelineP) {
       pipelineP = (async () => {
         const tf = await import('@huggingface/transformers');
@@ -78,9 +84,9 @@ export const onDeviceStorageDetector: StorageDetector = {
     bitmap.close?.();
 
     const labels = [...STORAGE_PROMPTS.map((p) => p.prompt), ...CLUTTER_PROMPTS];
-    const out = await pipe(canvas, labels, { threshold: 0.04, top_k: 60, percentage: true });
+    const out = await pipe(canvas, labels, { threshold: 0.05, top_k: 80, percentage: true });
     const raw: RawDetection[] = out.map((d) => ({ label: d.label, score: d.score, box: { x0: d.box.xmin, y0: d.box.ymin, x1: d.box.xmax, y1: d.box.ymax } }));
-    return selectStorage(raw);
+    return raw;
   },
 };
 

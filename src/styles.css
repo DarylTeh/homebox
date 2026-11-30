@@ -409,3 +409,5 @@ details > summary::-webkit-details-marker { display: none; }
   .found-row { grid-template-columns: 28px 1fr auto; }
   .found-row select:nth-of-type(2) { grid-column: 2; grid-row: 2; }
 }
+.pbox.unsure { border-style: dashed; }
+.found-row .num { font-size: 0.72rem; }

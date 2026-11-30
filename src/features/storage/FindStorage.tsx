@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ID, Room, StorageKind } from '../../domain/types';
 import { STORAGE_TEMPLATES, makeStorage, templateFor } from '../../domain/factory';
 import { roomBounds } from '../../domain/geometry';
-import { leftToRight, type Box, type StorageCandidate } from '../../domain/storageDetect';
+import { UNSURE_BELOW, leftToRight, type Box, type StorageCandidate } from '../../domain/storageDetect';
 import { framesOfRoom } from '../../data/db';
 import { commit, currentIds, getData, notify, type Change } from '../../data/store';
 import { detectorSupported, onDeviceStorageDetector, type DetectProgress } from '../../capture/storageDetector';
@@ -128,6 +128,8 @@ export function FindStorage({ room, onClose, onAdded }: { room: Room; onClose: (
   };
 
   const number = (c: StorageCandidate) => (found ?? []).indexOf(c) + 1;
+  /** The detector was guessing: shown dashed with a "?" so the user checks it first. */
+  const unsure = (c: StorageCandidate) => !c.manual && c.score < UNSURE_BELOW;
 
   return (
     <Sheet
@@ -177,8 +179,8 @@ export function FindStorage({ room, onClose, onAdded }: { room: Room; onClose: (
           >
             <img src={photo.url} alt={`Photo of ${room.name}`} draggable={false} />
             {(found ?? []).map((c) => (
-              <div key={c.id} className="pbox" style={{ left: `${c.box.x0 * 100}%`, top: `${c.box.y0 * 100}%`, width: `${(c.box.x1 - c.box.x0) * 100}%`, height: `${(c.box.y1 - c.box.y0) * 100}%`, borderColor: COLORS[(number(c) - 1) % COLORS.length] }}>
-                <span style={{ background: COLORS[(number(c) - 1) % COLORS.length] }}>{number(c)}</span>
+              <div key={c.id} className={`pbox${unsure(c) ? ' unsure' : ''}`} style={{ left: `${c.box.x0 * 100}%`, top: `${c.box.y0 * 100}%`, width: `${(c.box.x1 - c.box.x0) * 100}%`, height: `${(c.box.y1 - c.box.y0) * 100}%`, borderColor: COLORS[(number(c) - 1) % COLORS.length] }}>
+                <span style={{ background: COLORS[(number(c) - 1) % COLORS.length] }}>{number(c)}{unsure(c) ? '?' : ''}</span>
               </div>
             ))}
             {draft && <div className="pbox draft" style={{ left: `${draft.x0 * 100}%`, top: `${draft.y0 * 100}%`, width: `${(draft.x1 - draft.x0) * 100}%`, height: `${(draft.y1 - draft.y0) * 100}%` }} />}
@@ -201,13 +203,13 @@ export function FindStorage({ room, onClose, onAdded }: { room: Room; onClose: (
             <>
               <p className="small muted" style={{ margin: 0 }}>
                 {found.length
-                  ? 'These are suggestions. Fix the type, remove anything that is not storage, and mark any piece that was missed. Nothing else in the photo is added.'
+                  ? `These are suggestions. Fix the type, remove anything that is not storage, and mark any piece that was missed.${found.some(unsure) ? ' Dashed boxes marked “?” are guesses — check those first.' : ''} Nothing else in the photo is added.`
                   : !drawing ? 'No storage furniture was recognised. Mark each piece yourself.' : ''}
               </p>
               <div className="stack" role="list" aria-label="Storage found in the photo">
                 {found.map((c) => (
                   <div key={c.id} className="found-row" role="listitem">
-                    <span className="num" style={{ background: COLORS[(number(c) - 1) % COLORS.length] }} aria-hidden="true">{number(c)}</span>
+                    <span className="num" style={{ background: COLORS[(number(c) - 1) % COLORS.length] }} title={unsure(c) ? 'Not sure this is storage — check it' : undefined}>{number(c)}{unsure(c) ? '?' : ''}</span>
                     <select className="input" aria-label={`Type of piece ${number(c)}`} value={c.kind} onChange={(e) => update(c.id, { kind: e.target.value as StorageKind })}>
                       {STORAGE_TEMPLATES.map((t) => <option key={t.kind} value={t.kind}>{t.label}</option>)}
                     </select>

@@ -19,6 +19,12 @@ const FAMILY: Partial<Record<StorageKind, string>> = {
   shelf: 'shelving', rack: 'shelving', shoe_rack: 'shelving',
 };
 
+/**
+ * Tall plain rectangles are easily mistaken for these: doors and doorways read as fridges
+ * and wardrobes. They need a more confident match than other furniture.
+ */
+const STRICT: Partial<Record<StorageKind, number>> = { fridge: 0.4, cupboard: 0.3 };
+
 /** A box in image coordinates, as fractions of the image width / height (0..1). */
 export interface Box {
   x0: number;
@@ -68,8 +74,14 @@ export const STORAGE_PROMPTS: { prompt: string; kind: StorageKind }[] = [
  * are asked for only so a box can be recognised as "not storage" and dropped.
  */
 export const CLUTTER_PROMPTS = [
-  'a computer monitor', 'a laptop', 'a keyboard', 'a chair', 'a fan', 'a backpack', 'a bag', 'a plant',
-  'a curtain', 'a window', 'a door', 'a television', 'a lamp', 'a bed', 'a person',
+  // on and around furniture
+  'a computer monitor', 'a laptop', 'a keyboard', 'a television', 'a lamp', 'a fan', 'a plant', 'a backpack', 'a bag',
+  'a cardboard box', 'a suitcase', 'a trash can', 'a pile of clothes', 'a pillow', 'a blanket',
+  // furniture that does not hold things
+  'a chair', 'an office chair', 'a stool', 'a sofa', 'an armchair', 'a bed',
+  // parts of the room itself
+  'a door', 'a doorway', 'a window', 'a curtain', 'a mirror', 'a picture frame', 'a radiator', 'a rug', 'a wall', 'the floor', 'the ceiling',
+  'a person',
 ];
 
 export const area = (b: Box): number => Math.max(0, b.x1 - b.x0) * Math.max(0, b.y1 - b.y0);
@@ -88,12 +100,21 @@ export interface FilterOptions {
   /** Smallest share of the photo a storage piece may cover. Smaller boxes are treated as items. */
   minArea: number;
   minScore: number;
+  /** Largest share of the photo one piece may cover. A box around nearly everything is not a piece. */
+  maxArea: number;
   /** Two boxes overlapping more than this are the same object. */
   sameObjectIou: number;
   max: number;
 }
 
-export const DEFAULT_FILTER: FilterOptions = { minArea: 0.02, minScore: 0.14, sameObjectIou: 0.55, max: 12 };
+export const DEFAULT_FILTER: FilterOptions = { minArea: 0.02, maxArea: 0.85, minScore: 0.14, sameObjectIou: 0.55, max: 12 };
+
+/** A thin strip cut off by the edge of the photo: usually a door frame or the side of something out of shot. */
+function isEdgeSliver(b: Box): boolean {
+  const w = b.x1 - b.x0;
+  const h = b.y1 - b.y0;
+  return ((b.x0 < 0.02 || b.x1 > 0.98) && w < 0.15) || ((b.y0 < 0.02 || b.y1 > 0.98) && h < 0.1);
+}
 
 const clamp = (b: Box): Box => ({ x0: Math.max(0, b.x0), y0: Math.max(0, b.y0), x1: Math.min(1, b.x1), y1: Math.min(1, b.y1) });
 
@@ -109,7 +130,7 @@ export function selectStorage(raw: RawDetection[], opts: FilterOptions = DEFAULT
   const familyOf = (label: string): string => FAMILY[kindOf.get(label) ?? 'custom'] ?? label;
   const sorted = raw
     .map((d) => ({ ...d, box: clamp(d.box) }))
-    .filter((d) => d.score >= opts.minScore && area(d.box) >= opts.minArea)
+    .filter((d) => d.score >= opts.minScore && area(d.box) >= opts.minArea && area(d.box) <= opts.maxArea && !isEdgeSliver(d.box))
     .sort((a, b) => b.score - a.score);
 
   // Non-maximum suppression across storage *and* clutter labels, so a monitor
@@ -127,12 +148,83 @@ export function selectStorage(raw: RawDetection[], opts: FilterOptions = DEFAULT
     if (!dup) kept.push(d);
   }
 
-  const storage = kept.filter((d) => kindOf.has(d.label)).slice(0, opts.max);
+  // Parts of a bigger piece are not pieces: the compartments of a shelf unit, the doors of a
+  // wardrobe. Likewise one loose box drawn around two pieces is not a piece. Whenever one
+  // box sits inside another and the outer one is a case or shelving (not a table, which things
+  // legitimately stand on and under), only the more confident of the two is kept.
+  let storage: RawDetection[] = [];
+  const inside = (inner: RawDetection, outer: RawDetection) =>
+    area(outer.box) >= area(inner.box) && intersection(outer.box, inner.box) / area(inner.box) > 0.75;
+  for (const d of kept) {
+    if (!kindOf.has(d.label)) continue;
+    // A weak "fridge" or "wardrobe" is most likely a door. It stays in `kept` above so that it
+    // still claims its box; otherwise the same door would come back as a "cabinet".
+    if (d.score < (STRICT[kindOf.get(d.label)!] ?? 0)) continue;
+
+    // d is less confident than everything already accepted.
+    // 1. d lies inside an accepted piece.
+    const within = storage.find((k) => inside(d, k));
+    if (within) {
+      if (familyOf(within.label) !== 'surface') {
+        if (area(within.box) >= area(d.box) * 1.5) continue; // a part of that piece
+      } else if (d.box.x1 - d.box.x0 > (within.box.x1 - within.box.x0) * 0.7) {
+        // Inside a table's box: a narrow piece is a separate thing under or in front of it
+        // (a drawer pedestal). One as wide as the table is the same furniture seen again
+        // under another name (a dresser called both "table" and "drawers").
+        continue;
+      }
+    }
+    // 2. d wraps around accepted pieces and is itself a case or shelving.
+    if (familyOf(d.label) !== 'surface') {
+      const parts = storage.filter((k) => inside(k, d) && area(d.box) >= area(k.box) * 1.5);
+      if (parts.length) {
+        // A far more confident piece inside a vague outer box: the outer box is a loose blob
+        // around several things. Similar confidence: the outer box is the real piece (a shelf
+        // unit) and what was accepted is one of its shelves.
+        if (parts.some((k) => k.score >= d.score * 1.5)) continue;
+        storage = storage.filter((k) => !parts.includes(k));
+      }
+    }
+    storage.push(d);
+    if (storage.length >= opts.max) break;
+  }
+  storage = mergeSplitPieces(storage, familyOf);
   const out: StorageCandidate[] = storage.map((d, i) => ({
     id: `c${i}`, kind: kindOf.get(d.label)!, label: d.label.replace(/^an? /, ''), score: d.score, box: d.box, onTopOf: null,
   }));
   return inferStacking(out);
 }
+
+/**
+ * A bank of drawers is often returned as several boxes, one per drawer or two. Boxes of the
+ * same family that line up sideways and overlap vertically are one piece: join them.
+ * Two separate units stacked on each other touch but do not overlap, so they stay apart.
+ */
+function mergeSplitPieces(list: RawDetection[], familyOf: (label: string) => string): RawDetection[] {
+  const out = [...list];
+  for (let changed = true; changed; ) {
+    changed = false;
+    outer: for (let i = 0; i < out.length; i++) {
+      for (let j = i + 1; j < out.length; j++) {
+        const a = out[i].box;
+        const b = out[j].box;
+        if (familyOf(out[i].label) !== familyOf(out[j].label) || familyOf(out[i].label) === 'surface') continue;
+        const overlapX = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
+        const overlapY = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+        if (overlapX < Math.min(a.x1 - a.x0, b.x1 - b.x0) * 0.8 || overlapY < Math.min(a.y1 - a.y0, b.y1 - b.y0) * 0.15) continue;
+        const best = out[i].score >= out[j].score ? out[i] : out[j];
+        out[i] = { ...best, box: { x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) } };
+        out.splice(j, 1);
+        changed = true;
+        break outer;
+      }
+    }
+  }
+  return out;
+}
+
+/** Below this the detector is guessing; such pieces are shown as "not sure" for the user to check. */
+export const UNSURE_BELOW = 0.25;
 
 /**
  * A stands on B when A's bottom edge meets B's top edge and they overlap
@@ -152,7 +244,7 @@ export function inferStacking(list: StorageCandidate[]): StorageCandidate[] {
       if (overlapX < Math.min(aw, bw) * 0.5) continue;
       // A's bottom close to B's top, and A mostly above B.
       const gap = Math.abs(a.box.y1 - b.box.y0);
-      const tolerance = Math.max(0.04, Math.min(ah, bh) * 0.35);
+      const tolerance = Math.max(0.035, Math.min(ah, bh) * 0.2);
       const centreAbove = (a.box.y0 + a.box.y1) / 2 < b.box.y0 + bh * 0.25;
       if (gap > tolerance || !centreAbove) continue;
       const fit = overlapX / Math.min(aw, bw) - gap * 4;
