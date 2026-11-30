@@ -272,6 +272,8 @@ export interface StorageObject extends EntityBase {
   rot: 0 | 90 | 180 | 270;
   size: { w: number | null; d: number | null; h: number | null };
   sizeVerified: boolean;
+  /** The piece this one stands on (drawers on drawers, a shelf on a desk). Null / absent = on the floor. */
+  onTopOf?: ID | null;
   notes: string;
 }
 

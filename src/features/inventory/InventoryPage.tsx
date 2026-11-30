@@ -13,7 +13,7 @@ import { BarcodeScanner, ItemSheet, LocationPicker } from './ItemSheet';
 
 type Filter = ID | 'all' | 'none';
 
-function QuickAdd({ model, locationId }: { model: Model; locationId: ID | null }) {
+export function QuickAdd({ model, locationId }: { model: Model; locationId: ID | null }) {
   const [text, setText] = useState('');
   const [review, setReview] = useState<ReviewedEntry[] | null>(null);
   const [listening, setListening] = useState(false);

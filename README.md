@@ -130,6 +130,21 @@ Everything is detected at runtime (`src/capture/support.ts`, shown under **Setti
 | Service worker | Offline app shell | App still works online; data is in IndexedDB either way |
 | WebXR / depth sensors | Not used by the baseline | Optional future enhancement behind `ReconstructionService` |
 
+## Storage finder (photo → storage furniture only)
+
+Real rooms are cluttered, so HomeBox models **only the furniture that holds things** — desks, tables, drawer units, cabinets, cupboards, shelves, fridges. Laptops, monitors, pens, bags and everything else are never drawn; they are *items* the user adds to a piece.
+
+**Storage › Find storage in a photo** (in setup and in House › Edit plan) takes a photo or a walk-through frame and proposes the storage pieces in it:
+
+- **Detector:** OWL-ViT (open-vocabulary object detection) through `@huggingface/transformers` 3.8.1 and ONNX Runtime Web, running entirely in the browser. The photo is not uploaded. The first use downloads a ~155 MB model from the Hugging Face hub (cached by the browser afterwards); the runtime (~22 MB) is served with the app and loaded only when the finder is opened.
+- **Filtering** (`src/domain/storageDetect.ts`, unit tested against a real cluttered-desk photo): the detector is asked for storage furniture *and* for common clutter (monitor, laptop, chair, fan, bag, plant…); a box whose strongest label is clutter is dropped, small boxes are dropped as items, duplicate boxes are merged, and stacking is inferred ("drawers on drawers", "shelf on a desk").
+- **Always a proposal:** the user sees numbered boxes on the photo and can change a type, change what a piece stands on, remove a box, or drag a box around a piece that was missed. Confirmed pieces are added as *Found in a photo* and still have to be measured.
+- **What a photo cannot give:** real sizes, and how far a piece is from the wall. New pieces are lined up left-to-right along one wall for the user to drag into place.
+- **Limits:** the type label is sometimes wrong (a plastic drawer tower can come back as a shelf unit), detection takes a few seconds on a laptop and longer on a phone, and low-memory phones may not be able to load the model — in that case, and in browsers without WebAssembly, the same screen falls back to marking each piece by hand. The pinned library version matters: version 4.3.2 could not load this model.
+- **Replaceable:** `StorageDetector` in `src/capture/storageDetector.ts` is the interface; a hosted vision model could implement it (it would need a backend to hold its API key, and explicit consent to upload the photo).
+
+In the House view only rooms and storage are drawn. Tapping a piece opens it: choose the drawer / shelf / top, see what is there, and type new things straight into Quick add.
+
 ## Phase status
 
 Stated honestly against each phase's acceptance criteria. "Verified" means exercised in a real browser during development, in addition to the unit tests.

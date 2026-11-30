@@ -55,6 +55,21 @@ export const objectSize = (o: StorageObject): { w: number; d: number; h: number 
   return { w: o.size.w ?? t.w, d: o.size.d ?? t.d, h: o.size.h ?? t.h };
 };
 
+/** Height of everything underneath a piece, so stacked storage is drawn at the right level. */
+export function baseHeight(o: StorageObject, all: StorageObject[]): number {
+  let h = 0;
+  let cur = o;
+  const seen = new Set<ID>();
+  while (cur.onTopOf && !seen.has(cur.id)) {
+    seen.add(cur.id);
+    const below = all.find((x) => x.id === cur.onTopOf);
+    if (!below) break;
+    h += objectSize(below).h;
+    cur = below;
+  }
+  return h;
+}
+
 export function Floorplan(p: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 600, h: 400 });
@@ -191,7 +206,9 @@ export function Floorplan(p: Props) {
 
   const objectsByRoom = useMemo(() => {
     const m = new Map<ID, StorageObject[]>();
-    for (const o of p.objects ?? []) m.set(o.roomId, [...(m.get(o.roomId) ?? []), o]);
+    // Pieces standing on another are drawn last, so the one on top is the one you tap.
+    const ordered = [...(p.objects ?? [])].sort((a, b) => baseHeight(a, p.objects ?? []) - baseHeight(b, p.objects ?? []));
+    for (const o of ordered) m.set(o.roomId, [...(m.get(o.roomId) ?? []), o]);
     return m;
   }, [p.objects]);
 

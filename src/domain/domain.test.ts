@@ -5,6 +5,7 @@ import { buildSample } from './sample';
 import { closureError, dragWall, layoutHouse } from './geometry';
 import { setupIssues, type SetupInput } from './validation';
 import { applyEvent } from './sync';
+import { leftToRight, selectStorage, type RawDetection } from './storageDetect';
 import { buildIndex, searchItems, searchPlaces } from './search';
 import { base, entered, estimate, makeConnection, makeRoom, makeWalls } from './factory';
 import type { Connection, Entity, House, Item, Location, Room, StorageObject, SyncEvent } from './types';
@@ -145,6 +146,41 @@ describe('sync rules', () => {
     const a = applyEvent(item, ev({ patch: { name: 'USB cable' } }));
     const b = a.ok ? applyEvent(a.entity, ev({ patch: { category: 'Electronics' } })) : a;
     expect(b.ok && [(b.entity as Item).name, (b.entity as Item).category]).toEqual(['USB cable', 'Electronics']);
+  });
+});
+
+describe('storage detection', () => {
+  // Detector output for a real, cluttered desk photo (boxes as fractions of the image).
+  const raw: RawDetection[] = [
+    { label: 'a table', score: 0.382, box: { x0: 0.44, y0: 0.51, x1: 1, y1: 0.99 } }, // black table
+    { label: 'a drawer unit', score: 0.338, box: { x0: 0.34, y0: 0.61, x1: 0.45, y1: 0.81 } }, // black drawers
+    { label: 'a shelving unit', score: 0.325, box: { x0: 0.08, y0: 0.22, x1: 0.45, y1: 0.47 } }, // wood shelf
+    { label: 'a computer monitor', score: 0.31, box: { x0: 0.78, y0: 0.32, x1: 1, y1: 0.54 } },
+    { label: 'a fan', score: 0.3, box: { x0: 0.05, y0: 0.5, x1: 0.33, y1: 0.99 } },
+    { label: 'a backpack', score: 0.27, box: { x0: 0.33, y0: 0.72, x1: 0.62, y1: 0.99 } },
+    { label: 'a drawer unit', score: 0.237, box: { x0: 0.34, y0: 0.6, x1: 0.54, y1: 0.82 } }, // duplicate
+    { label: 'a desk', score: 0.218, box: { x0: 0, y0: 0.44, x1: 0.56, y1: 0.88 } }, // wood table
+    { label: 'a shelving unit', score: 0.164, box: { x0: 0.34, y0: 0.41, x1: 0.59, y1: 0.58 } }, // white drawers
+    { label: 'a shelf', score: 0.157, box: { x0: 0.01, y0: 0.33, x1: 0.41, y1: 0.5 } }, // duplicate of the shelf
+    { label: 'a laptop', score: 0.2, box: { x0: 0.02, y0: 0.44, x1: 0.2, y1: 0.53 } }, // small: an item
+    { label: 'a shelving unit', score: 0.123, box: { x0: 0.31, y0: 0.42, x1: 0.59, y1: 0.83 } }, // weak
+    { label: 'a desk', score: 0.108, box: { x0: 0.02, y0: 0.53, x1: 1, y1: 0.99 } }, // weak, whole scene
+  ];
+
+  it('keeps only the storage furniture and drops clutter and duplicates', () => {
+    const found = leftToRight(selectStorage(raw));
+    expect(found.map((c) => c.kind)).toEqual(['shelf', 'table', 'drawers', 'shelf', 'table']);
+    expect(found.map((c) => c.label)).toEqual(['shelving unit', 'desk', 'drawer unit', 'shelving unit', 'table']);
+  });
+
+  it('works out what stands on what', () => {
+    const found = selectStorage(raw);
+    const by = (label: string, x0: number) => found.find((c) => c.label === label && c.box.x0 === x0)!;
+    const woodShelf = by('shelving unit', 0.08);
+    const whiteDrawers = by('shelving unit', 0.34);
+    expect(found.find((c) => c.id === woodShelf.onTopOf)?.label).toBe('desk');
+    expect(found.find((c) => c.id === whiteDrawers.onTopOf)?.label).toBe('drawer unit');
+    expect(found.filter((c) => c.onTopOf === null).map((c) => c.label).sort()).toEqual(['desk', 'drawer unit', 'table']);
   });
 });
 

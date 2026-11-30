@@ -116,6 +116,7 @@ export function makeStorage(
     rot: 0,
     size: provenance === 'planned' ? { ...t.size } : { w: null, d: null, h: null },
     sizeVerified: false,
+    onTopOf: null,
     notes: '',
   };
   const locations = t.locations.map((l, index) => makeLocation(houseId, userId, roomId, object.id, l.kind, l.relation, l.name, index, provenance));

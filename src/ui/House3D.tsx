@@ -5,7 +5,7 @@ import type { Connection, ID, Location, Room, StorageObject } from '../domain/ty
 import {
   DEFAULT_CEILING_MM, DEFAULT_DOOR_HEIGHT_MM, DEFAULT_DOOR_WIDTH_MM, DIRS, roomPoints, rotate, toWorld, wallStart, type HouseLayout,
 } from '../domain/geometry';
-import { objectSize, type Highlight } from './Floorplan';
+import { baseHeight, objectSize, type Highlight } from './Floorplan';
 
 interface Props {
   rooms: Room[];
@@ -263,7 +263,7 @@ export default function House3D(p: Props) {
         const c = toWorld(pl, { x: o.x, y: o.y });
         const planned = o.provenance === 'planned';
         const group = new THREE.Group();
-        group.position.copy(V(c.x, c.y, 0));
+        group.position.copy(V(c.x, c.y, baseHeight(o, p.objects)));
         group.rotation.y = -THREE.MathUtils.degToRad(o.rot + pl.rot * 90);
         const box = new THREE.BoxGeometry(s.w * M, s.h * M, s.d * M);
         const body = new THREE.Mesh(box, new THREE.MeshLambertMaterial({ color: planned ? col.plan : col.obj, transparent: planned || dim, opacity: planned ? 0.18 : dim ? 0.5 : 1 }));

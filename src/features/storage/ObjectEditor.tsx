@@ -6,7 +6,7 @@ import { formatInput, parseLength } from '../../domain/units';
 import { commit, currentIds, getData, type Change } from '../../data/store';
 import { Icon, useUnit } from '../../ui/common';
 
-export const PROVENANCE_LABEL: Record<Provenance, string> = { captured: 'From the scan', manual: 'Measured', planned: 'Planned' };
+export const PROVENANCE_LABEL: Record<Provenance, string> = { captured: 'Found in a photo', manual: 'Added by hand', planned: 'Planned' };
 
 /** Small length field for object sizes. */
 export function LengthField({ label, mm, system, onChange }: { label: string; mm: number | null; system: UnitSystem; onChange: (mm: number | null) => void }) {
@@ -58,7 +58,42 @@ export function removeLocationChanges(ids: ID[]): Change[] {
 
 export function removeObjectChanges(objectId: ID): Change[] {
   const locs = Object.values(getData().location).filter((l) => !l.deletedAt && l.objectId === objectId).map((l) => l.id);
-  return [{ type: 'storageObject', id: objectId, remove: true }, ...removeLocationChanges(locs)];
+  // Whatever stood on it now stands on the floor.
+  const orphans = Object.values(getData().storageObject).filter((o) => !o.deletedAt && o.onTopOf === objectId);
+  return [
+    { type: 'storageObject', id: objectId, remove: true },
+    ...orphans.map((o) => ({ type: 'storageObject' as const, id: o.id, patch: { onTopOf: null } })),
+    ...removeLocationChanges(locs),
+  ];
+}
+
+/** Moving a piece carries everything standing on it. */
+export function moveStackChanges(id: ID, x: number, y: number): Change[] {
+  const all = Object.values(getData().storageObject).filter((o) => !o.deletedAt);
+  const out: Change[] = [{ type: 'storageObject', id, patch: { x, y } }];
+  const seen = new Set<ID>([id]);
+  const carry = (baseId: ID) => {
+    for (const o of all) {
+      if (o.onTopOf !== baseId || seen.has(o.id)) continue;
+      seen.add(o.id);
+      out.push({ type: 'storageObject', id: o.id, patch: { x, y } });
+      carry(o.id);
+    }
+  };
+  carry(id);
+  return out;
+}
+
+/** Ids of a piece and everything stacked on it, directly or indirectly. */
+function stackAbove(id: ID): Set<ID> {
+  const all = Object.values(getData().storageObject).filter((o) => !o.deletedAt);
+  const out = new Set<ID>([id]);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const o of all) if (o.onTopOf && out.has(o.onTopOf) && !out.has(o.id)) { out.add(o.id); grew = true; }
+  }
+  return out;
 }
 
 function NameInput({ value, placeholder, label, onSave }: { value: string | null; placeholder: string; label: string; onSave: (v: string | null) => void }) {
@@ -134,6 +169,24 @@ export function ObjectEditor({ object, system, onDeleted }: { object: StorageObj
       )}
       <div className="row">
         <button className="btn sm" onClick={() => patch({ rot: ((object.rot + 90) % 360) as StorageObject['rot'] }, 'Rotate')}>Rotate 90°</button>
+        <label className="row small nowrap">
+          Stands on
+          <select
+            className="input" style={{ width: 'auto', minHeight: 36 }} value={object.onTopOf ?? ''}
+            onChange={(e) => {
+              const below = Object.values(all.storageObject).find((o) => o.id === e.target.value);
+              commit(
+                below ? [{ type: 'storageObject', id: object.id, patch: { onTopOf: below.id } }, ...moveStackChanges(object.id, below.x, below.y)] : [{ type: 'storageObject', id: object.id, patch: { onTopOf: null } }],
+                { undo: 'Change what it stands on' },
+              );
+            }}
+          >
+            <option value="">the floor</option>
+            {Object.values(all.storageObject)
+              .filter((o) => !o.deletedAt && o.roomId === object.roomId && !stackAbove(object.id).has(o.id))
+              .map((o) => <option key={o.id} value={o.id}>{displayName(o)}</option>)}
+          </select>
+        </label>
       </div>
       <div className="stack">
         <span className="label">Places in or on it</span>

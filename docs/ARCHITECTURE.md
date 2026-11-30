@@ -68,6 +68,19 @@ user taps Start ─► getUserMedia (video only, no audio)
 - **Reconstruction interface:** `capture/reconstruction.ts`. The bundled service is honest: monocular browser video without depth or calibration cannot give trustworthy metric geometry, so it returns coverage/quality only. A remote SfM/depth service can implement the same interface; its output would arrive as `estimate` measurements and partial geometry, and reference frames are kept even when it fails.
 - **Consent and retention:** nothing is uploaded without the explicit checkbox/button; the UI states who can access the video and that it is kept until deleted. Settings › Video deletes it from the device, or from the device and cloud.
 
+### Storage finder
+
+```
+photo / walk-through frame ─► StorageDetector.detect()            (on device: OWL-ViT, transformers.js)
+      prompts = storage furniture + common clutter
+   ─► selectStorage(): drop clutter-labelled boxes, drop small boxes (items),
+                       merge duplicates within a family, infer stacking
+   ─► review on the photo: retype / restack / remove / draw a missed piece
+   ─► StorageObject{provenance: 'captured', onTopOf, size: unmeasured} + default places
+```
+
+Only storage furniture becomes a model object. Everything else in the room is inventory. `StorageObject.onTopOf` records one piece standing on another; a stack moves together, is drawn at the right height in 3D, and the House view lets the user step through it ("On top: …", "Stands on: …").
+
 ## 4. Plan layout and validation
 
 `layoutHouse()` places rooms by walking the doorway graph: the first room of each connected group sits at the origin; each doorway fixes the neighbour's rotation (its wall must face the other way) and position (opening centres coincide, separated by the wall thickness). It reports:

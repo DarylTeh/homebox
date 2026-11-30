@@ -15,6 +15,8 @@ import { Confirm, Empty, Icon, Sheet, UnitToggle } from '../../ui/common';
 import { planRoomEdit, RoomMeasure } from '../setup/RoomMeasure';
 import { ConnectionEditor, connectionLabel } from '../setup/ConnectionsStep';
 import { RoomStorage } from '../setup/StorageStep';
+import { QuickAdd } from '../inventory/InventoryPage';
+import { moveStackChanges } from '../storage/ObjectEditor';
 
 const House3D = lazy(() => import('../../ui/House3D'));
 
@@ -210,7 +212,9 @@ export default function HomePage() {
     if (!o) return;
     setRoomId(o.roomId);
     setObjectId(id);
-    setLocationId(null);
+    // A piece with a single place opens straight to it, ready for adding things.
+    const own = locations.filter((l) => l.objectId === id);
+    setLocationId(own.length === 1 ? own[0].id : null);
     const i = results.findIndex((r) => r.place.object?.id === id);
     if (i >= 0) setCur(i);
   };
@@ -333,15 +337,58 @@ export default function HomePage() {
     if (editing) return <Empty title="Choose a room to edit"><p className="small">Tap a room in the plan. Each room is edited on its own, so nothing else needs redoing.</p></Empty>;
     const obj = objects.find((o) => o.id === objectId);
     const loc = locationId ? index.locations.get(locationId) : null;
-    if (loc) return <ItemsAt model={model} locationIds={[loc.id]} title={placeOf(loc.id, index).path} />;
+    // What a tapped piece stands on, and what stands on it: one tap to move through the stack.
+    const stack = (o: typeof obj) => {
+      if (!o) return null;
+      const below = objects.find((x) => x.id === o.onTopOf);
+      const above = objects.filter((x) => x.onTopOf === o.id);
+      if (!below && !above.length) return null;
+      return (
+        <div className="row">
+          {above.map((x) => <button key={x.id} className="btn sm" onClick={() => selectObject(x.id)}>On top: {displayName(x)}</button>)}
+          {below && <button className="btn sm" onClick={() => selectObject(below.id)}>Stands on: {displayName(below)}</button>}
+        </div>
+      );
+    };
+    if (loc) {
+      const parent = loc.objectId ? objects.find((o) => o.id === loc.objectId) : undefined;
+      const siblings = parent ? locations.filter((l) => l.objectId === parent.id).sort((a, b) => a.index - b.index) : [];
+      return (
+        <div className="stack">
+          <div className="row between">
+            <h2 style={{ margin: 0 }}>{parent ? displayName(parent) : displayName(loc)}</h2>
+            {parent?.provenance === 'planned' && <span className="badge plan">Planned</span>}
+          </div>
+          {siblings.length > 1 && (
+            <div className="row" role="group" aria-label="Places in this piece">
+              {siblings.map((l) => <button key={l.id} className="btn sm" aria-pressed={l.id === loc.id} onClick={() => selectLocation(l.id)}>{displayName(l)}</button>)}
+            </div>
+          )}
+          {stack(parent)}
+          <QuickAdd model={model} locationId={loc.id} />
+          <ItemsAt model={model} locationIds={[loc.id]} title={`${loc.relation === 'inside' ? 'In' : loc.relation === 'on' ? 'On' : 'At'} ${siblings.length > 1 ? displayName(loc) : parent ? displayName(parent) : displayName(loc)} now`} />
+        </div>
+      );
+    }
     if (obj) {
+      const own = locations.filter((l) => l.objectId === obj.id).sort((a, b) => a.index - b.index);
       return (
         <div className="stack">
           <div className="row between">
             <h2 style={{ margin: 0 }}>{displayName(obj)}</h2>
             {obj.provenance === 'planned' && <span className="badge plan">Planned</span>}
           </div>
-          <ItemsAt model={model} locationIds={locations.filter((l) => l.objectId === obj.id).map((l) => l.id)} title="Contents" />
+          {stack(obj)}
+          <p className="small muted" style={{ margin: 0 }}>Choose where in it to look or add things:</p>
+          <div className="stack">
+            {own.map((l) => (
+              <button key={l.id} className="result" onClick={() => selectLocation(l.id)}>
+                <span className="rel">{l.relation === 'inside' ? 'in' : l.relation}</span>
+                <span className="grow"><span className="name">{displayName(l)}</span></span>
+                <span className="small muted">{items.filter((i) => i.locationId === l.id).length} items</span>
+              </button>
+            ))}
+          </div>
         </div>
       );
     }
@@ -386,7 +433,7 @@ export default function HomePage() {
             {attention} thing{attention === 1 ? '' : 's'} in the plan need{attention === 1 ? 's' : ''} attention after recent edits (for example an estimate that has not been measured). <Link to="../setup/review" relative="path">Review</Link>
           </div>
         )}
-        <p className="small muted" style={{ margin: 0 }}>Search above, or tap a room, a piece of storage or a floor zone to see what is there.</p>
+        <p className="small muted" style={{ margin: 0 }}>Only rooms and storage are drawn. Tap a piece of storage to see what is in it and add things.</p>
         <div className="stack">
           {rooms.map((r) => (
             <button key={r.id} className="result" onClick={() => selectRoom(r.id)}>
@@ -417,7 +464,7 @@ export default function HomePage() {
             editable={editing} onSelectRoom={selectRoom} onSelectObject={selectObject} onSelectLocation={selectLocation}
             onSelectWall={editing ? (r, w) => setWallEdit({ roomId: r, wallId: w }) : undefined}
             onDragWall={editing ? onDragWall : undefined}
-            onMoveObject={editing ? (id, x, y) => commit([{ type: 'storageObject', id, patch: { x, y } }], { undo: 'Move storage' }) : undefined}
+            onMoveObject={editing ? (id, x, y) => commit(moveStackChanges(id, x, y), { undo: 'Move storage' }) : undefined}
           />
         )}
         <div className="overlay">
