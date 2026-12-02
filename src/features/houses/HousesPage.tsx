@@ -85,7 +85,7 @@ export function HousesPage() {
         levels: [{ id: levelId, name: 'Ground floor', index: 0 }],
         setup: sample
           ? { status: 'complete', completedAt: new Date().toISOString(), completedBy: user.id, sessionId: null, connectionsConfirmed: true, storageConfirmed: true }
-          : { status: 'draft', sessionId: null, connectionsConfirmed: false, storageConfirmed: false },
+          : { status: 'draft', mode: 'plan', sessionId: null, connectionsConfirmed: false, storageConfirmed: false },
         isSample: sample || undefined,
       };
       const owner: Member = { ...base('member', id, user.id), userId: user.id, displayName: user.displayName, role: 'owner', status: 'active' };
@@ -138,7 +138,7 @@ export function HousesPage() {
             <section className="card stack" aria-label="Create a house">
               <h2>Set up a new house</h2>
               <p className="muted">
-                Setup is one guided video walk-through of the whole place, followed straight away by measuring each room. It usually takes 20–40 minutes with a tape or laser measure.
+                Draw your rooms as rectangles and drag doors onto the walls, then take one photo of each room from its doorway. HomeBox finds the cupboards, shelves and tables in each photo for you.
               </p>
               <div className="field">
                 <label htmlFor="house-name">Name</label>
@@ -152,7 +152,7 @@ export function HousesPage() {
                 </div>
               </div>
               <div className="row">
-                <button className="btn primary" onClick={() => void create(false)} disabled={busy}><Icon name="video" /> Start house setup</button>
+                <button className="btn primary" onClick={() => void create(false)} disabled={busy}><Icon name="edit" /> Start house setup</button>
                 <Link className="btn" to="/join">Join with a code</Link>
               </div>
             </section>

@@ -1,0 +1,70 @@
+{
+  "img051": { "interior": true, "scene": "museum gallery exhibit of antique furniture, stove, TVs and sewing machines", "pieces": [
+    { "kind": "cabinet", "box": [0.33, 0.22, 0.51, 0.57], "sure": true, "note": "dark carved two-door cabinet on stand, back centre" },
+    { "kind": "table", "box": [0.12, 0.58, 0.49, 0.99], "sure": true, "note": "light wood sewing-machine desk with fold-out leaf, front left (chair in front excluded)" },
+    { "kind": "table", "box": [0.50, 0.65, 0.79, 1.00], "sure": true, "note": "treadle sewing table with cast-iron base, front centre" },
+    { "kind": "cabinet", "box": [0.68, 0.38, 0.92, 0.81], "sure": false, "note": "mahogany television console cabinet on cabriole legs" },
+    { "kind": "cabinet", "box": [0.91, 0.25, 1.00, 1.00], "sure": false, "note": "tall inlaid cabinet with raised lid, cut off at right edge" }
+  ] },
+  "img052": { "interior": true, "scene": "period bedroom with dresser, washstand sideboard and wicker bassinet", "pieces": [
+    { "kind": "drawers", "box": [0.00, 0.69, 0.31, 1.00], "sure": true, "note": "wooden chest of drawers, bottom left, cut off by frame" },
+    { "kind": "cabinet", "box": [0.30, 0.66, 0.61, 1.00], "sure": true, "note": "wooden sideboard/washstand with drawers and doors (mirror back excluded)" }
+  ] },
+  "img053": { "interior": true, "scene": "museum bedroom corner with white mirrored dresser, rocking chair and cot", "pieces": [
+    { "kind": "drawers", "box": [0.02, 0.66, 0.57, 0.93], "sure": true, "note": "white dresser with two drawers (mirror above excluded), partly hidden by doll and chair" }
+  ] },
+  "img054": { "interior": true, "scene": "attic bedroom corner with chest of drawers and chair", "pieces": [
+    { "kind": "drawers", "box": [0.09, 0.29, 0.79, 0.76], "sure": true, "note": "wooden chest of drawers with stepped top drawer section, drawers open" }
+  ] },
+  "img055": { "interior": true, "scene": "black and white nursery with chest of drawers, basin stand and drying rack", "pieces": [
+    { "kind": "drawers", "box": [0.37, 0.49, 0.51, 0.79], "sure": true, "note": "tall narrow five-drawer chest in corner" },
+    { "kind": "table", "box": [0.04, 0.58, 0.31, 0.86], "sure": false, "note": "folding trestle stand holding wash basin and towels" }
+  ] },
+  "img056": { "interior": true, "scene": "historic house bedroom with columns, bed alcove and chest of drawers", "pieces": [
+    { "kind": "drawers", "box": [0.14, 0.61, 0.27, 0.84], "sure": true, "note": "dark chest of drawers against left brick wall" }
+  ] },
+  "img057": { "interior": true, "scene": "attic bedroom with washstand, trunk on stand and wardrobe", "pieces": [
+    { "kind": "cabinet", "box": [0.41, 0.69, 0.66, 1.00], "sure": true, "note": "pine washstand with drawer and two doors (towel rail above excluded)" },
+    { "kind": "cupboard", "box": [0.85, 0.18, 1.00, 1.00], "sure": true, "note": "tall pine wardrobe, cut off at right edge" }
+  ] },
+  "img058": { "interior": true, "scene": "old photo of railway lunch-counter car interior", "pieces": [
+    { "kind": "counter", "box": [0.50, 0.58, 1.00, 1.00], "sure": false, "note": "long dark serving counter running down the car, right side" }
+  ] },
+  "img059": { "interior": false, "scene": "architectural drawing: floor plans and house elevations", "pieces": [] },
+  "img060": { "interior": false, "scene": "architectural drawing: floor plans and house exterior", "pieces": [] },
+  "img061": { "interior": false, "scene": "architectural drawing: floor plans and house exterior", "pieces": [] },
+  "img062": { "interior": false, "scene": "architectural drawing: floor plans and house exterior", "pieces": [] },
+  "img063": { "interior": false, "scene": "architectural drawing: floor plans and house exterior", "pieces": [] },
+  "img064": { "interior": true, "scene": "old halftone photo of bedroom with two women, mirrored dresser and bed", "pieces": [
+    { "kind": "drawers", "box": [0.03, 0.57, 0.31, 0.92], "sure": true, "note": "dark dresser with drawers and door, left (mirror superstructure above excluded)" }
+  ] },
+  "img065": { "interior": false, "scene": "scanned newsletter cover page with a small embedded photo of a library catalog room", "pieces": [] },
+  "img066": { "interior": false, "scene": "scanned page of text", "pieces": [] },
+  "img067": { "interior": false, "scene": "scanned page of text", "pieces": [] },
+  "img068": { "interior": false, "scene": "scanned page of text", "pieces": [] },
+  "img069": { "interior": true, "scene": "old photo of a science laboratory with workbenches and wall cabinets", "pieces": [
+    { "kind": "table", "box": [0.01, 0.59, 0.59, 0.95], "sure": true, "note": "large lab workbench with cupboards under, front left" },
+    { "kind": "table", "box": [0.26, 0.56, 0.76, 0.83], "sure": true, "note": "second lab workbench behind, centre, with stools" },
+    { "kind": "table", "box": [0.73, 0.68, 0.99, 0.96], "sure": false, "note": "table with glassware, front right, dark and hard to separate" },
+    { "kind": "cabinet", "box": [0.01, 0.36, 0.16, 0.53], "sure": false, "note": "wall cabinet on left wall, dim" },
+    { "kind": "cabinet", "box": [0.26, 0.39, 0.42, 0.52], "sure": false, "note": "wall cabinet between windows on back wall, dim" }
+  ] },
+  "img070": { "interior": true, "scene": "modern bedroom with double bed and bedside tables", "pieces": [
+    { "kind": "drawers", "box": [0.14, 0.59, 0.29, 0.81], "sure": true, "note": "dark wood bedside table with open shelf and drawer, left of bed" }
+  ] },
+  "img071": { "interior": true, "scene": "modern bedroom with double bed, two bedside tables and mirrored wardrobe doors", "pieces": [
+    { "kind": "drawers", "box": [0.66, 0.37, 0.77, 0.53], "sure": true, "note": "bedside table with shelf and drawer, right of bed (borderline size)" },
+    { "kind": "drawers", "box": [0.30, 0.38, 0.40, 0.53], "sure": true, "note": "bedside table with shelf and drawer, left of bed (borderline size, partly behind bag)" },
+    { "kind": "cupboard", "box": [0.00, 0.00, 0.27, 0.79], "sure": false, "note": "mirrored sliding built-in wardrobe doors on left wall" }
+  ] },
+  "img072": { "interior": true, "scene": "museum children's bedroom with two wooden beds and floral wallpaper", "pieces": [
+    { "kind": "table", "box": [0.84, 0.76, 1.00, 0.94], "sure": false, "note": "dark wooden table/desk with open drawer, cut off at right edge" }
+  ] },
+  "img073": { "interior": true, "scene": "modern show-flat bedroom with bed and chaise longue", "pieces": [] },
+  "img074": { "interior": true, "scene": "dark modern bedroom with bay-window seat and bed in foreground", "pieces": [
+    { "kind": "shelf", "box": [0.78, 0.65, 1.00, 0.87], "sure": false, "note": "wall-hung marble ledge/console along right wall" }
+  ] },
+  "img075": { "interior": true, "scene": "attic bedroom with bed, wooden headboard and desk under window", "pieces": [
+    { "kind": "table", "box": [0.00, 0.56, 0.37, 0.63], "sure": true, "note": "wood-topped desk under window, lower part hidden by bed" }
+  ] }
+}

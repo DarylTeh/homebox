@@ -1,0 +1,105 @@
+{
+  "img001": { "interior": true, "scene": "living room with two white sofas, coffee table and TV on wall shelves", "pieces": [
+    { "kind": "table", "box": [0.44, 0.63, 0.59, 0.90], "sure": true, "note": "rustic wooden coffee table, centre" },
+    { "kind": "shelf", "box": [0.13, 0.48, 0.32, 0.59], "sure": true, "note": "two built-in wall shelves under the TV holding electronics" }
+  ] },
+  "img002": { "interior": true, "scene": "dining corner with glass table, white cube shelving and wooden storage chest", "pieces": [
+    { "kind": "shelf", "box": [0.00, 0.34, 0.31, 1.00], "sure": true, "note": "white cube shelving unit with lower doors, left foreground" },
+    { "kind": "table", "box": [0.30, 0.62, 0.52, 0.95], "sure": true, "note": "round glass dining table" },
+    { "kind": "cabinet", "box": [0.74, 0.68, 1.00, 0.98], "sure": false, "note": "wooden lattice storage chest/table, right; could be read as table or box" }
+  ] },
+  "img003": { "interior": true, "scene": "living room with sofa, dark coffee table and TV wall unit", "pieces": [
+    { "kind": "table", "box": [0.37, 0.69, 0.72, 1.00], "sure": true, "note": "dark coffee table, foreground" },
+    { "kind": "cabinet", "box": [0.70, 0.58, 1.00, 1.00], "sure": true, "note": "low TV console with white drawer fronts, right wall" },
+    { "kind": "shelf", "box": [0.73, 0.31, 0.83, 0.52], "sure": true, "note": "three wall-mounted shelves on dark panel beside TV" }
+  ] },
+  "img004": { "interior": true, "scene": "dim living room with brick wall, sofa, desk behind sofa, bookcases", "pieces": [
+    { "kind": "table", "box": [0.31, 0.71, 0.67, 0.98], "sure": true, "note": "wooden desk/console behind the sofa, foreground" },
+    { "kind": "shelf", "box": [0.68, 0.49, 0.80, 0.69], "sure": true, "note": "dark bookcase full of books under right window" },
+    { "kind": "table", "box": [0.83, 0.67, 0.95, 0.90], "sure": false, "note": "folding tray table with bottles by fireplace, dark" }
+  ] },
+  "img005": { "interior": true, "scene": "living room with leather sofas, TV unit and wall shelving", "pieces": [
+    { "kind": "cabinet", "box": [0.00, 0.55, 0.23, 0.84], "sure": true, "note": "low TV/media unit, left wall" },
+    { "kind": "shelf", "box": [0.83, 0.13, 1.00, 0.75], "sure": true, "note": "wall shelving unit with lower cabinets, right wall, seen at oblique angle" }
+  ] },
+  "img006": { "interior": true, "scene": "black-and-white living room, woman in armchair beside a dresser", "pieces": [
+    { "kind": "drawers", "box": [0.03, 0.38, 0.50, 0.90], "sure": true, "note": "dark dresser/sideboard with drawers, left" }
+  ] },
+  "img007": { "interior": true, "scene": "bedroom with mirrored sliding wardrobe and oak desk", "pieces": [
+    { "kind": "table", "box": [0.00, 0.47, 0.31, 1.00], "sure": true, "note": "oak desk with drawers, left foreground" },
+    { "kind": "cupboard", "box": [0.15, 0.00, 0.98, 0.78], "sure": true, "note": "built-in wardrobe with mirrored sliding doors, one section open showing wire baskets" }
+  ] },
+  "img008": { "interior": true, "scene": "period bedroom with wardrobe, dressing chest and bedside cabinet", "pieces": [
+    { "kind": "cupboard", "box": [0.54, 0.00, 0.73, 0.62], "sure": true, "note": "pine wardrobe with mirror door, back wall" },
+    { "kind": "drawers", "box": [0.72, 0.08, 0.96, 0.78], "sure": true, "note": "dressing chest of drawers; box includes attached mirror (drawer body starts about y=0.40)" },
+    { "kind": "cabinet", "box": [0.08, 0.46, 0.19, 0.78], "sure": true, "note": "bedside cabinet with drawer and door, left of bed" }
+  ] },
+  "img009": { "interior": true, "scene": "hostel twin room with two beds and a desk", "pieces": [
+    { "kind": "table", "box": [0.67, 0.45, 0.83, 0.72], "sure": true, "note": "wooden desk right wall, partly hidden by chair and bags" }
+  ] },
+  "img010": { "interior": true, "scene": "bedroom with carved wooden bed", "pieces": [
+    { "kind": "drawers", "box": [0.00, 0.60, 0.10, 0.82], "sure": false, "note": "dark bedside chest, left edge, cut off and in shadow" }
+  ] },
+  "img011": { "interior": true, "scene": "dressing area with two large wooden wardrobes flanking doorway to bedroom", "pieces": [
+    { "kind": "cupboard", "box": [0.00, 0.06, 0.33, 0.93], "sure": true, "note": "teak wardrobe, left" },
+    { "kind": "cupboard", "box": [0.69, 0.07, 1.00, 0.92], "sure": true, "note": "teak wardrobe, right" }
+  ] },
+  "img012": { "interior": true, "scene": "museum room with painted armoire, folding screen and table", "pieces": [
+    { "kind": "cupboard", "box": [0.56, 0.15, 0.87, 0.94], "sure": true, "note": "dark painted two-door armoire, right" },
+    { "kind": "table", "box": [0.00, 0.69, 0.22, 1.00], "sure": true, "note": "trestle table with white cloth, bottom left, cut off" }
+  ] },
+  "img013": { "interior": false, "scene": "close-up of a potted plant on a counter", "pieces": [] },
+  "img014": { "interior": true, "scene": "open-plan kitchen and dining area with white sofa", "pieces": [
+    { "kind": "counter", "box": [0.11, 0.55, 0.37, 1.00], "sure": true, "note": "kitchen worktop run with white base cabinets, left wall" },
+    { "kind": "cabinet", "box": [0.11, 0.00, 0.34, 0.43], "sure": true, "note": "run of wall-hung kitchen cabinets above worktop" },
+    { "kind": "cupboard", "box": [0.00, 0.00, 0.11, 1.00], "sure": false, "note": "tall white kitchen unit at left edge, cut off" },
+    { "kind": "table", "box": [0.49, 0.61, 0.78, 1.00], "sure": true, "note": "marble-top dining table" }
+  ] },
+  "img015": { "interior": true, "scene": "oak kitchen with island, white fridge and dining nook", "pieces": [
+    { "kind": "counter", "box": [0.00, 0.55, 0.51, 0.82], "sure": true, "note": "L-shaped worktop run with oak base cabinets, left and back walls, partly behind island" },
+    { "kind": "counter", "box": [0.27, 0.60, 0.61, 0.94], "sure": true, "note": "kitchen island" },
+    { "kind": "cabinet", "box": [0.36, 0.31, 0.78, 0.49], "sure": true, "note": "run of oak wall cabinets along back wall" },
+    { "kind": "fridge", "box": [0.63, 0.40, 0.78, 0.86], "sure": true, "note": "white side-by-side fridge" },
+    { "kind": "table", "box": [0.88, 0.70, 1.00, 0.95], "sure": false, "note": "round dining table at right edge, cut off and hidden by chairs" }
+  ] },
+  "img016": { "interior": true, "scene": "communal kitchen with island counter, stove and two fridges", "pieces": [
+    { "kind": "counter", "box": [0.29, 0.39, 0.64, 0.83], "sure": true, "note": "island counter with sink and hickory base cabinets, next to stove" },
+    { "kind": "fridge", "box": [0.64, 0.20, 0.79, 0.54], "sure": true, "note": "white fridge, left of pair" },
+    { "kind": "fridge", "box": [0.78, 0.20, 0.93, 0.57], "sure": true, "note": "white fridge, right of pair" },
+    { "kind": "cupboard", "box": [0.39, 0.17, 0.49, 0.38], "sure": true, "note": "tall pine cupboard against back wall" },
+    { "kind": "counter", "box": [0.88, 0.44, 1.00, 1.00], "sure": true, "note": "worktop run with base cabinets, right edge, cut off" },
+    { "kind": "cabinet", "box": [0.92, 0.03, 1.00, 0.45], "sure": false, "note": "upper cabinets above right worktop, cut off at edge" }
+  ] },
+  "img017": { "interior": false, "scene": "catalogue illustration of a house exterior", "pieces": [] },
+  "img018": { "interior": false, "scene": "catalogue illustration of a house exterior", "pieces": [] },
+  "img019": { "interior": true, "scene": "office room with large dark wooden desk and chair", "pieces": [
+    { "kind": "table", "box": [0.03, 0.30, 0.85, 1.00], "sure": true, "note": "large dark wooden desk with drawer pedestal" },
+    { "kind": "cabinet", "box": [0.00, 0.67, 0.32, 1.00], "sure": false, "note": "grey metal filing cabinet, bottom left, only top and part of front visible" }
+  ] },
+  "img020": { "interior": true, "scene": "room with a disassembled desk leaning against the wall", "pieces": [
+    { "kind": "table", "box": [0.11, 0.18, 0.79, 0.84], "sure": false, "note": "disassembled desk panels and drawers stacked against wall; not an assembled piece" }
+  ] },
+  "img021": { "interior": true, "scene": "study with white desk, yellow chair and white bookcase with ladder", "pieces": [
+    { "kind": "table", "box": [0.21, 0.56, 0.79, 0.97], "sure": true, "note": "white desk on metal legs" },
+    { "kind": "shelf", "box": [0.60, 0.05, 1.00, 0.80], "sure": true, "note": "white full-height bookcase, right wall, with ladder leaning on it" }
+  ] },
+  "img022": { "interior": true, "scene": "black-and-white panelled library with desk, fireplace and low bookcase", "pieces": [
+    { "kind": "table", "box": [0.19, 0.66, 0.56, 0.96], "sure": true, "note": "ornate carved desk, centre, right end hidden by chair" },
+    { "kind": "shelf", "box": [0.02, 0.56, 0.24, 0.72], "sure": true, "note": "low bookcase along left wall" }
+  ] },
+  "img023": { "interior": true, "scene": "old photograph of a study with desk by bay window and bookcase", "pieces": [
+    { "kind": "table", "box": [0.18, 0.64, 0.53, 0.92], "sure": true, "note": "pedestal desk with drawers by the window" },
+    { "kind": "shelf", "box": [0.75, 0.42, 0.98, 0.62], "sure": true, "note": "bookcase on right wall, partly hidden by lamp and sofa" }
+  ] },
+  "img024": { "interior": true, "scene": "shophouse front room with desk, display cabinet, fridge and shelving", "pieces": [
+    { "kind": "shelf", "box": [0.16, 0.18, 0.53, 0.60], "sure": true, "note": "glass-front display cabinet full of ornaments, lower part hidden behind desk" },
+    { "kind": "table", "box": [0.18, 0.61, 0.53, 0.96], "sure": true, "note": "grey desk with glass top, centre" },
+    { "kind": "fridge", "box": [0.73, 0.27, 0.84, 0.72], "sure": true, "note": "grey two-door fridge" },
+    { "kind": "shelf", "box": [0.83, 0.22, 0.96, 0.75], "sure": true, "note": "dark tall shelving unit, right wall, lower part hidden" },
+    { "kind": "table", "box": [0.85, 0.54, 1.00, 0.88], "sure": true, "note": "desk holding TV, right, partly hidden by chairs" },
+    { "kind": "table", "box": [0.00, 0.84, 0.14, 1.00], "sure": false, "note": "dark wooden table corner, bottom left, cut off" }
+  ] },
+  "img025": { "interior": true, "scene": "museum room with carved mahogany sideboard against blue wall", "pieces": [
+    { "kind": "cabinet", "box": [0.11, 0.44, 0.74, 1.00], "sure": true, "note": "carved mahogany sideboard; box includes mirrored back (body top about y=0.62), bottom cut off" }
+  ] }
+}

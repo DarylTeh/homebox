@@ -411,3 +411,24 @@ details > summary::-webkit-details-marker { display: none; }
 }
 .pbox.unsure { border-style: dashed; }
 .found-row .num { font-size: 0.72rem; }
+
+/* ---------- draw-the-house builder ---------- */
+.builder { height: min(62dvh, 560px); }
+.builder .plan { touch-action: none; }
+.plan .builder-room { cursor: grab; stroke: none; }
+.plan .room.sel .builder-room { fill: var(--accent-soft); }
+.plan .handle { fill: var(--raised); stroke: var(--accent); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.plan .door { stroke: var(--accent); stroke-linecap: butt; }
+.plan .door.sel { stroke: var(--ok); }
+.plan .door.opening-kind { stroke-dasharray: 120 80; }
+.plan .door-ghost { fill: var(--accent); opacity: 0.5; }
+.door-chip { cursor: grab; border-style: dashed; border-color: var(--accent); }
+
+/* ---------- door photo guide ---------- */
+.capture .guide { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.capture .guide line, .capture .guide path { stroke: #ffffffcc; stroke-width: 0.5; fill: none; vector-effect: non-scaling-stroke; stroke-width: 2px; }
+.capture .guide line.ok { stroke: #7ee08a; }
+.capture .guide .floor { fill: #ffffff14; }
+.capture .guide-text { position: absolute; left: 0; right: 0; top: 52%; z-index: 2; display: flex; justify-content: center; padding: 0 1rem; }
+.capture .shutter { width: 72px; height: 72px; border-radius: 50%; border: 5px solid #fff; background: #ffffff55; margin: 0 auto; cursor: pointer; flex: none; }
+.capture .shutter:active { background: #fff; }

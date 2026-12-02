@@ -4,9 +4,11 @@ import type {
 import { closureError, layoutHouse, wallLetter, wallStart, type HouseLayout } from './geometry';
 import { formatLength } from './units';
 
-export type SetupStep = 'capture' | 'rooms' | 'measure' | 'connections' | 'storage';
+export type SetupStep = 'layout' | 'photos' | 'capture' | 'rooms' | 'measure' | 'connections' | 'storage';
 
 export const STEP_LABEL: Record<SetupStep, string> = {
+  layout: 'Floor plan',
+  photos: 'Room photos',
   capture: 'Walk-through',
   rooms: 'Rooms',
   measure: 'Measurements',
@@ -92,9 +94,17 @@ export function setupIssues(input: SetupInput, layout: HouseLayout = layoutHouse
   const units = house.units;
   const issues: Issue[] = [];
   const roomName = (id: ID) => rooms.find((r) => r.id === id)?.name ?? 'a removed room';
+  /** Plan mode: rooms and doors are drawn by hand and each room is photographed from a doorway. */
+  const plan = house.setup.mode === 'plan';
 
   /* --- capture --- */
-  if (!house.isSample) {
+  if (plan) {
+    for (const r of rooms) {
+      if (!r.photos?.length && !r.noPhoto) {
+        issues.push({ id: `photos:${r.id}`, step: 'photos', roomId: r.id, message: `${r.name} has no photo yet.`, fix: 'Stand in a doorway of the room and take one photo of the whole room, or mark it as having nothing to store.' });
+      }
+    }
+  } else if (!house.isSample) {
     if (!session) {
       issues.push({ id: 'capture:none', step: 'capture', message: 'The house walk-through video has not been recorded.', fix: 'Start the guided walk-through, or upload a video of the house.' });
     } else if (session.status !== 'finished') {
@@ -108,13 +118,13 @@ export function setupIssues(input: SetupInput, layout: HouseLayout = layoutHouse
     }
   }
   if (rooms.length === 0) {
-    issues.push({ id: 'rooms:none', step: 'rooms', message: 'No rooms yet.', fix: 'Record the walk-through and mark each room.' });
+    issues.push({ id: 'rooms:none', step: 'rooms', message: 'No rooms yet.', fix: plan ? 'Add a room and drag it into place.' : 'Record the walk-through and mark each room.' });
   }
 
   /* --- rooms --- */
   const seen = new Map<string, Room>();
   for (const r of rooms) {
-    if (!r.nameConfirmed) issues.push({ id: `rooms:name:${r.id}`, step: 'rooms', roomId: r.id, message: `"${r.name}" is a temporary name.`, fix: 'Rename the room or confirm the name.' });
+    if (!r.nameConfirmed) issues.push({ id: `rooms:name:${r.id}`, step: 'rooms', roomId: r.id, message: `"${r.name}" is a temporary name.`, fix: plan ? 'Tap the room and type what you call it.' : 'Rename the room or confirm the name.' });
     if (!r.confirmed) issues.push({ id: `rooms:confirm:${r.id}`, step: 'rooms', roomId: r.id, message: `${r.name} has not been confirmed.`, fix: 'Check the reference frames and confirm the room, merge it into another room, or remove it.' });
     const key = r.name.trim().toLowerCase();
     const dup = seen.get(key);
@@ -191,11 +201,11 @@ export function setupIssues(input: SetupInput, layout: HouseLayout = layoutHouse
   }
   for (const r of rooms) {
     if (!linked.has(r.id)) {
-      issues.push({ id: `conn:room:${r.id}`, step: 'connections', roomId: r.id, message: `${r.name} has no doorway.`, fix: 'Add the doorway or opening that leads into this room.' });
+      issues.push({ id: `conn:room:${r.id}`, step: 'connections', roomId: r.id, message: `${r.name} has no door.`, fix: plan ? 'Drag a door onto one of its walls.' : 'Add the doorway or opening that leads into this room.' });
     }
   }
   // Whole-house connectivity (stairs count).
-  if (rooms.length > 1) {
+  if (rooms.length > 1 && !plan) {
     const parent = new Map<ID, ID>(rooms.map((r) => [r.id, r.id]));
     const find = (x: ID): ID => (parent.get(x) === x ? x : find(parent.get(x)!));
     for (const c of connections) if (c.b && parent.has(c.a.roomId) && parent.has(c.b.roomId)) parent.set(find(c.a.roomId), find(c.b.roomId));
@@ -227,7 +237,7 @@ export function setupIssues(input: SetupInput, layout: HouseLayout = layoutHouse
       fix: 'One of the doorways between or around them is on the wrong wall or at the wrong position, or a wall length is wrong. Check the highlighted rooms.',
     });
   }
-  if (!house.setup.connectionsConfirmed) {
+  if (!house.setup.connectionsConfirmed && !plan) {
     issues.push({ id: 'conn:all', step: 'connections', message: 'The list of doorways has not been confirmed as complete.', fix: 'Review the floor plan and confirm that every doorway between rooms is listed.' });
   }
 
@@ -245,11 +255,13 @@ export function setupIssues(input: SetupInput, layout: HouseLayout = layoutHouse
   if (!house.setup.storageConfirmed) {
     issues.push({ id: 'storage:all', step: 'storage', message: 'Storage for the first inventory has not been confirmed.', fix: 'Add the furniture and places you want to track now, then confirm the list. You can add more after setup.' });
   }
+  // In plan mode rooms, sizes and doors are all edited on one screen.
+  if (plan) for (const i of issues) if (i.step === 'rooms' || i.step === 'measure' || i.step === 'connections') i.step = 'layout';
   return issues;
 }
 
 export function issuesByStep(issues: Issue[]): Record<SetupStep, Issue[]> {
-  const out: Record<SetupStep, Issue[]> = { capture: [], rooms: [], measure: [], connections: [], storage: [] };
+  const out: Record<SetupStep, Issue[]> = { layout: [], photos: [], capture: [], rooms: [], measure: [], connections: [], storage: [] };
   for (const i of issues) out[i.step].push(i);
   return out;
 }

@@ -52,7 +52,7 @@ export function RoomStorage({ model, room, planned }: { model: Model; room: Room
             <button className="row between" style={{ width: '100%', background: 'none', border: 0, padding: 0, cursor: 'pointer', textAlign: 'left', minHeight: 36 }} aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : o.id)}>
               <strong>{displayName(o)}</strong>
               {o.onTopOf && <span className="small muted" style={{ marginLeft: 'auto', marginRight: 8 }}>on {displayName(mine.find((x) => x.id === o.onTopOf) ?? o)}</span>}
-              {o.provenance === 'planned' ? <span className="badge plan">Planned</span> : missing ? <span className="badge warn">Needs measurements</span> : <span className="badge ok"><Icon name="check" size={14} /> Measured</span>}
+              {o.provenance === 'planned' ? <span className="badge plan">Planned</span> : missing ? <span className="badge warn">Needs measurements</span> : !o.sizeVerified ? <span className="badge">Size estimated</span> : <span className="badge ok"><Icon name="check" size={14} /> Measured</span>}
             </button>
             {isOpen && <div style={{ marginTop: '0.8rem' }}><ObjectEditor object={o} system={house!.units} onDeleted={() => setOpen(null)} /></div>}
           </div>

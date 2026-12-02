@@ -1,0 +1,81 @@
+{
+  "img076": { "interior": true, "scene": "empty room with window AC unit and radiator cover", "pieces": [] },
+  "img077": { "interior": true, "scene": "empty attic room with a slatted bench", "pieces": [] },
+  "img078": { "interior": true, "scene": "upper walls and ceiling of a frescoed historic room", "pieces": [] },
+  "img079": { "interior": false, "scene": "close-up of a ceiling light fitting", "pieces": [] },
+  "img080": { "interior": true, "scene": "pink painted museum meeting room with tables and chairs", "pieces": [
+    { "kind": "table", "box": [0.29, 0.61, 0.63, 0.92], "sure": true, "note": "green painted table in centre" },
+    { "kind": "table", "box": [0.37, 0.82, 1.00, 1.00], "sure": true, "note": "round wooden table in foreground, cut off by frame" },
+    { "kind": "table", "box": [0.83, 0.59, 0.97, 0.77], "sure": true, "note": "small side table with laptop at right wall" }
+  ] },
+  "img081": { "interior": true, "scene": "1900 photo of woman at piano, dresser seen through doorway", "pieces": [
+    { "kind": "drawers", "box": [0.06, 0.47, 0.18, 0.68], "sure": false, "note": "dark chest of drawers in next room through doorway, dim" }
+  ] },
+  "img082": { "interior": true, "scene": "black and white kitchen with peninsula counter and woman at cooker", "pieces": [
+    { "kind": "counter", "box": [0.10, 0.54, 1.00, 1.00], "sure": true, "note": "foreground peninsula worktop with base cabinets" },
+    { "kind": "counter", "box": [0.57, 0.43, 1.00, 0.87], "sure": true, "note": "back wall worktop and sink unit right of cooker, partly behind woman" },
+    { "kind": "cabinet", "box": [0.08, 0.00, 0.35, 0.22], "sure": true, "note": "wall cabinet top left" },
+    { "kind": "cabinet", "box": [0.46, 0.00, 0.67, 0.20], "sure": true, "note": "wall cabinet top centre" }
+  ] },
+  "img083": { "interior": true, "scene": "close view of white kitchen counter with sink and hob", "pieces": [
+    { "kind": "counter", "box": [0.22, 0.27, 1.00, 1.00], "sure": true, "note": "white worktop with base cabinets, includes raised end panel at left" }
+  ] },
+  "img084": { "interior": false, "scene": "close-up inside a washing machine drum", "pieces": [] },
+  "img085": { "interior": true, "scene": "rendered kitchen with island, fridge and white cabinets", "pieces": [
+    { "kind": "fridge", "box": [0.20, 0.34, 0.34, 0.86], "sure": true, "note": "stainless fridge left" },
+    { "kind": "cupboard", "box": [0.33, 0.25, 0.42, 0.78], "sure": true, "note": "tall white pantry cupboard right of fridge" },
+    { "kind": "cabinet", "box": [0.41, 0.28, 0.66, 0.46], "sure": true, "note": "wall cabinet run on back wall over cooker" },
+    { "kind": "cabinet", "box": [0.74, 0.22, 0.98, 0.45], "sure": true, "note": "wall cabinet run on right wall" },
+    { "kind": "counter", "box": [0.41, 0.53, 0.98, 0.86], "sure": true, "note": "L-shaped base counter run along back and right walls, partly behind island" },
+    { "kind": "counter", "box": [0.35, 0.58, 0.74, 1.00], "sure": true, "note": "kitchen island with granite top" },
+    { "kind": "table", "box": [0.00, 0.75, 0.13, 0.96], "sure": false, "note": "corner of dining table bottom left, mostly cut off" }
+  ] },
+  "img086": { "interior": true, "scene": "rendered kitchen with island, fridge and white cabinets, second angle", "pieces": [
+    { "kind": "fridge", "box": [0.19, 0.36, 0.31, 0.82], "sure": true, "note": "stainless fridge left" },
+    { "kind": "cupboard", "box": [0.30, 0.27, 0.39, 0.60], "sure": true, "note": "tall white pantry cupboard, lower part hidden by island" },
+    { "kind": "cabinet", "box": [0.39, 0.24, 0.83, 0.46], "sure": true, "note": "wall cabinet run along back wall" },
+    { "kind": "counter", "box": [0.39, 0.53, 0.83, 0.84], "sure": true, "note": "base counter run along back wall, partly behind island" },
+    { "kind": "counter", "box": [0.21, 0.57, 0.66, 0.90], "sure": true, "note": "kitchen island with sink" }
+  ] },
+  "img087": { "interior": true, "scene": "studio flat with kitchenette, dining table, coffee table and TV unit", "pieces": [
+    { "kind": "fridge", "box": [0.02, 0.36, 0.16, 0.70], "sure": true, "note": "white fridge-freezer left" },
+    { "kind": "cabinet", "box": [0.12, 0.24, 0.27, 0.39], "sure": true, "note": "brown wall cabinets in kitchenette" },
+    { "kind": "counter", "box": [0.14, 0.47, 0.31, 0.64], "sure": true, "note": "kitchenette worktop with brown base cabinets" },
+    { "kind": "table", "box": [0.30, 0.50, 0.54, 0.78], "sure": true, "note": "dark wood dining table" },
+    { "kind": "table", "box": [0.53, 0.69, 0.80, 1.00], "sure": true, "note": "white coffee table with lower shelf" },
+    { "kind": "cabinet", "box": [0.66, 0.60, 0.94, 0.83], "sure": true, "note": "white low TV console" }
+  ] },
+  "img088": { "interior": false, "scene": "catalogue page with house exteriors and floor plans", "pieces": [] },
+  "img089": { "interior": false, "scene": "railway station roof structure", "pieces": [] },
+  "img090": { "interior": false, "scene": "railway station roof and advertising column", "pieces": [] },
+  "img091": { "interior": false, "scene": "exterior of station train shed and brick wall", "pieces": [] },
+  "img092": { "interior": false, "scene": "train at station platform", "pieces": [] },
+  "img093": { "interior": false, "scene": "train at station platform seen through glass", "pieces": [] },
+  "img094": { "interior": true, "scene": "attic room buried in piles of clothes and clutter", "pieces": [] },
+  "img095": { "interior": true, "scene": "cluttered attic room with piles of belongings", "pieces": [
+    { "kind": "table", "box": [0.11, 0.45, 0.31, 0.56], "sure": false, "note": "wooden table at left covered in clutter, legs hidden" },
+    { "kind": "table", "box": [0.00, 0.69, 0.24, 1.00], "sure": false, "note": "dark low table bottom left covered in items" }
+  ] },
+  "img096": { "interior": true, "scene": "1950s style living room with cabinet, low bookshelf and round table", "pieces": [
+    { "kind": "cabinet", "box": [0.34, 0.55, 0.54, 0.80], "sure": true, "note": "wooden two-door cabinet on back wall" },
+    { "kind": "shelf", "box": [0.76, 0.66, 0.96, 0.89], "sure": true, "note": "low bookcase with books at right" },
+    { "kind": "table", "box": [0.23, 0.84, 0.55, 1.00], "sure": true, "note": "round coffee table in foreground, cut off at bottom" }
+  ] },
+  "img097": { "interior": true, "scene": "modernist living room with long sideboard and brick fireplace", "pieces": [
+    { "kind": "cabinet", "box": [0.00, 0.52, 0.39, 0.97], "sure": true, "note": "long white and wood sideboard run along left wall" },
+    { "kind": "table", "box": [0.75, 0.75, 1.00, 1.00], "sure": false, "note": "dark table top in right foreground, cut off" }
+  ] },
+  "img098": { "interior": true, "scene": "castle bedroom with fireplace, armoire and canopy bed", "pieces": [
+    { "kind": "cupboard", "box": [0.29, 0.47, 0.44, 0.78], "sure": true, "note": "dark carved wooden armoire" }
+  ] },
+  "img099": { "interior": true, "scene": "rendered modern bedroom with sliding-door wardrobe", "pieces": [
+    { "kind": "cupboard", "box": [0.51, 0.04, 0.96, 0.96], "sure": true, "note": "built-in wardrobe with four marble-effect sliding doors" }
+  ] },
+  "img100": { "interior": true, "scene": "art nouveau museum bedroom with wardrobes, washstand and chest of drawers", "pieces": [
+    { "kind": "cupboard", "box": [0.56, 0.11, 0.86, 1.00], "sure": true, "note": "large carved wardrobe right foreground" },
+    { "kind": "cupboard", "box": [0.37, 0.25, 0.52, 0.82], "sure": true, "note": "second carved wardrobe further back" },
+    { "kind": "cabinet", "box": [0.45, 0.62, 0.57, 0.90], "sure": true, "note": "washstand cabinet between the wardrobes" },
+    { "kind": "drawers", "box": [0.21, 0.47, 0.31, 0.70], "sure": true, "note": "chest of drawers on back wall, partly behind pedestal table" },
+    { "kind": "table", "box": [0.90, 0.75, 1.00, 1.00], "sure": false, "note": "nest of tables at right edge, cut off" }
+  ] }
+}

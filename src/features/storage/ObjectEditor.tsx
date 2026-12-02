@@ -165,7 +165,11 @@ export function ObjectEditor({ object, system, onDeleted }: { object: StorageObj
           <button className="btn sm" onClick={() => patch({ provenance: 'manual', size: { w: null, d: null, h: null }, sizeVerified: false }, 'Mark as real')}>It exists now — measure it</button>
         </div>
       ) : (
-        <p className="small muted" style={{ margin: 0 }}>Measure the outside of the {label.toLowerCase()}: width along the front, depth front to back, height from the floor.</p>
+        <p className="small muted" style={{ margin: 0 }}>
+          {object.sizeVerified
+            ? `Measured: width along the front, depth front to back, height from the floor.`
+            : `These sizes were estimated from the photo. Measure the ${label.toLowerCase()} and type the real numbers when you want it exact.`}
+        </p>
       )}
       <div className="row">
         <button className="btn sm" onClick={() => patch({ rot: ((object.rot + 90) % 360) as StorageObject['rot'] }, 'Rotate')}>Rotate 90°</button>

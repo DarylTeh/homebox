@@ -1,0 +1,114 @@
+{
+  "img026": { "interior": true, "scene": "old b/w dining room with sideboard and dining table", "pieces": [
+    { "kind": "cabinet", "box": [0.05, 0.56, 0.42, 0.95], "sure": true, "note": "sideboard base on left wall, lace runner on top" },
+    { "kind": "shelf", "box": [0.05, 0.40, 0.36, 0.58], "sure": false, "note": "mirrored upper section of sideboard with small display shelves" },
+    { "kind": "table", "box": [0.10, 0.59, 0.74, 1.00], "sure": true, "note": "large dining table with dark cloth, foreground" }
+  ] },
+  "img027": { "interior": true, "scene": "old b/w restaurant dining room with many clothed tables", "pieces": [
+    { "kind": "table", "box": [0.16, 0.42, 0.53, 0.64], "sure": true, "note": "centre-left dining table with white cloth" },
+    { "kind": "table", "box": [0.63, 0.38, 0.85, 0.56], "sure": true, "note": "right-middle dining table with white cloth" },
+    { "kind": "table", "box": [0.70, 0.50, 1.00, 1.00], "sure": true, "note": "front-right dining table, cut by frame" },
+    { "kind": "table", "box": [0.00, 0.58, 0.24, 1.00], "sure": true, "note": "front-left dining table, cut by frame" },
+    { "kind": "table", "box": [0.49, 0.33, 0.62, 0.48], "sure": false, "note": "smaller table further back, centre" },
+    { "kind": "cabinet", "box": [0.31, 0.22, 0.46, 0.38], "sure": false, "note": "dark sideboard with upper section at back wall, partly hidden" }
+  ] },
+  "img028": { "interior": false, "scene": "studio product shot of a black desk with hutch on white background", "pieces": [] },
+  "img029": { "interior": true, "scene": "old b/w dining room with display cabinet and mirrored sideboards", "pieces": [
+    { "kind": "shelf", "box": [0.00, 0.15, 0.16, 1.00], "sure": false, "note": "tall leaded-glass display cabinet at left edge, cut by frame" },
+    { "kind": "cabinet", "box": [0.47, 0.61, 0.72, 0.95], "sure": true, "note": "marble-top sideboard base under arched mirror, centre" },
+    { "kind": "cabinet", "box": [0.76, 0.53, 1.00, 0.72], "sure": false, "note": "sideboard base on right, partly hidden by plants" },
+    { "kind": "shelf", "box": [0.78, 0.37, 0.97, 0.54], "sure": false, "note": "mirrored upper section of right sideboard with display shelves" }
+  ] },
+  "img030": { "interior": true, "scene": "old b/w dining room with table and mirrored sideboard", "pieces": [
+    { "kind": "table", "box": [0.21, 0.35, 1.00, 1.00], "sure": true, "note": "large polished dining table, foreground" },
+    { "kind": "cabinet", "box": [0.46, 0.28, 0.84, 0.52], "sure": true, "note": "sideboard behind table, lower part hidden by table" }
+  ] },
+  "img031": { "interior": true, "scene": "two-storey wood-panelled library/study with desk", "pieces": [
+    { "kind": "shelf", "box": [0.00, 0.26, 0.17, 0.86], "sure": true, "note": "wire-fronted bookcase far left, ground level" },
+    { "kind": "shelf", "box": [0.19, 0.29, 0.42, 0.82], "sure": true, "note": "wire-fronted bookcase left of fireplace" },
+    { "kind": "shelf", "box": [0.00, 0.00, 0.83, 0.33], "sure": true, "note": "gallery-level bookshelves along left wall, behind railing" },
+    { "kind": "shelf", "box": [0.83, 0.03, 1.00, 0.30], "sure": true, "note": "gallery-level bookshelves on back/right wall, behind railing" },
+    { "kind": "cabinet", "box": [0.83, 0.38, 1.00, 0.70], "sure": true, "note": "carved built-in cabinets with grille doors on right" },
+    { "kind": "table", "box": [0.61, 0.54, 1.00, 1.00], "sure": true, "note": "mahogany pedestal desk with drawers, foreground" }
+  ] },
+  "img032": { "interior": true, "scene": "mounted sepia photo of a parlour with fireplace and spinning wheel", "pieces": [
+    { "kind": "table", "box": [0.57, 0.70, 0.77, 0.83], "sure": true, "note": "round pedestal table with books, right foreground" },
+    { "kind": "cupboard", "box": [0.76, 0.38, 0.86, 0.80], "sure": false, "note": "tall wardrobe at right edge, washed out by light" }
+  ] },
+  "img033": { "interior": true, "scene": "gothic library with built-in bookcases and large desk", "pieces": [
+    { "kind": "shelf", "box": [0.00, 0.10, 0.19, 0.80], "sure": true, "note": "built-in bookcase on left wall" },
+    { "kind": "table", "box": [0.00, 0.66, 0.53, 1.00], "sure": true, "note": "large glossy desk/library table, foreground left" },
+    { "kind": "shelf", "box": [0.31, 0.35, 0.39, 0.64], "sure": true, "note": "bookcase in bay alcove" },
+    { "kind": "shelf", "box": [0.42, 0.33, 0.49, 0.64], "sure": true, "note": "bookcase right of alcove arch" },
+    { "kind": "shelf", "box": [0.53, 0.37, 0.80, 0.61], "sure": true, "note": "bookcases along back wall" },
+    { "kind": "table", "box": [0.49, 0.59, 0.63, 0.76], "sure": true, "note": "octagonal pedestal table, centre" },
+    { "kind": "shelf", "box": [0.80, 0.22, 0.89, 0.68], "sure": true, "note": "bookcases along right wall, foreshortened" },
+    { "kind": "shelf", "box": [0.94, 0.03, 1.00, 0.95], "sure": false, "note": "wire-fronted bookcase at right edge, cut by frame" }
+  ] },
+  "img034": { "interior": true, "scene": "grand drawing room/library with curved built-in bookcases", "pieces": [
+    { "kind": "shelf", "box": [0.21, 0.41, 0.36, 0.62], "sure": true, "note": "curved bookcase in left apse" },
+    { "kind": "shelf", "box": [0.35, 0.32, 0.57, 0.70], "sure": true, "note": "straight bookcase section with open jib door, centre" },
+    { "kind": "shelf", "box": [0.57, 0.20, 1.00, 0.77], "sure": true, "note": "curved bookcase in right apse plus end section" },
+    { "kind": "table", "box": [0.00, 0.66, 0.21, 0.84], "sure": true, "note": "writing table with photo frames, left" },
+    { "kind": "table", "box": [0.10, 0.84, 0.29, 1.00], "sure": true, "note": "small dark side table in front with framed photo" },
+    { "kind": "table", "box": [0.88, 0.69, 1.00, 0.99], "sure": true, "note": "desk at right edge, cut by frame" }
+  ] },
+  "img035": { "interior": true, "scene": "library with built-in bookcases, fireplace and sofa", "pieces": [
+    { "kind": "shelf", "box": [0.00, 0.42, 0.18, 0.72], "sure": true, "note": "built-in bookcases on left wall" },
+    { "kind": "shelf", "box": [0.18, 0.45, 0.36, 0.72], "sure": true, "note": "bookcases left of fireplace on back wall" },
+    { "kind": "shelf", "box": [0.52, 0.34, 0.89, 0.87], "sure": true, "note": "bookcases right of fireplace, partly behind easel painting" },
+    { "kind": "shelf", "box": [0.88, 0.14, 1.00, 1.00], "sure": true, "note": "bookcase on right wall, foreshortened" },
+    { "kind": "table", "box": [0.35, 0.81, 0.58, 1.00], "sure": true, "note": "round dark pedestal table with books" }
+  ] },
+  "img036": { "interior": true, "scene": "child's bedroom with white wardrobe and wicker furniture", "pieces": [
+    { "kind": "cupboard", "box": [0.00, 0.22, 0.19, 0.72], "sure": true, "note": "white wardrobe on left wall" },
+    { "kind": "table", "box": [0.00, 0.71, 0.24, 1.00], "sure": true, "note": "cream side table with small cupboard, front left" },
+    { "kind": "table", "box": [0.40, 0.62, 0.59, 0.88], "sure": true, "note": "white wicker writing table under window" }
+  ] },
+  "img037": { "interior": true, "scene": "panoramic nursery bedroom with beds, cupboards and child's table", "pieces": [
+    { "kind": "drawers", "box": [0.08, 0.55, 0.18, 0.73], "sure": true, "note": "cream chest of drawers on left" },
+    { "kind": "shelf", "box": [0.41, 0.48, 0.58, 0.64], "sure": true, "note": "low white glass-fronted corner cabinets" },
+    { "kind": "cupboard", "box": [0.58, 0.39, 0.68, 0.67], "sure": true, "note": "tall white cupboard" },
+    { "kind": "table", "box": [0.31, 0.64, 0.44, 0.82], "sure": true, "note": "child's table with small chairs" }
+  ] },
+  "img038": { "interior": true, "scene": "nursery bedroom with bed, cot and table by window", "pieces": [
+    { "kind": "table", "box": [0.12, 0.38, 0.28, 0.55], "sure": true, "note": "white table by window with chairs around it" }
+  ] },
+  "img039": { "interior": true, "scene": "nursery with child's table, drawers, washstand and glass cabinet", "pieces": [
+    { "kind": "drawers", "box": [0.15, 0.39, 0.29, 0.55], "sure": true, "note": "cream chest of drawers with mirror on top" },
+    { "kind": "table", "box": [0.45, 0.37, 0.60, 0.57], "sure": true, "note": "white washstand with drawers in front of window" },
+    { "kind": "table", "box": [0.07, 0.54, 0.32, 0.79], "sure": true, "note": "child's table with small chairs" },
+    { "kind": "shelf", "box": [0.73, 0.36, 1.00, 0.65], "sure": true, "note": "white glass-fronted cabinet on right, lower part hidden by chest" }
+  ] },
+  "img040": { "interior": true, "scene": "white bedroom corner with iron bed", "pieces": [
+    { "kind": "table", "box": [0.00, 0.82, 0.44, 1.00], "sure": false, "note": "top of dark desk/dresser at bottom left, mostly cut off" }
+  ] },
+  "img041": { "interior": true, "scene": "old b/w bedroom with children in doorway, bed and folded cot piled with bedding", "pieces": [] },
+  "img042": { "interior": true, "scene": "walk-in wardrobe with open hanging rails, shelves and drawers", "pieces": [
+    { "kind": "drawers", "box": [0.00, 0.56, 0.16, 0.87], "sure": true, "note": "chest of drawers at left edge" },
+    { "kind": "shelf", "box": [0.10, 0.00, 0.22, 0.78], "sure": true, "note": "open shelf tower with folded knitwear" },
+    { "kind": "cupboard", "box": [0.21, 0.04, 0.41, 0.72], "sure": false, "note": "open wardrobe bay on left wall with shelves and hanging rail" },
+    { "kind": "cupboard", "box": [0.40, 0.00, 1.00, 0.80], "sure": true, "note": "open built-in wardrobe on back wall with shoe shelves and rails (no doors)" }
+  ] },
+  "img043": { "interior": true, "scene": "glass-fronted wooden display cabinet with pottery against a wall", "pieces": [
+    { "kind": "shelf", "box": [0.03, 0.07, 1.00, 0.97], "sure": true, "note": "two-door glazed display cabinet filling the frame" }
+  ] },
+  "img044": { "interior": true, "scene": "museum pantry with counter, work table and open shelving", "pieces": [
+    { "kind": "counter", "box": [0.00, 0.57, 0.31, 0.95], "sure": true, "note": "worktop with base cabinets along left wall" },
+    { "kind": "table", "box": [0.29, 0.58, 0.74, 1.00], "sure": true, "note": "wooden work table in centre" },
+    { "kind": "shelf", "box": [0.75, 0.07, 1.00, 0.95], "sure": true, "note": "tall open shelving with glassware on right wall" }
+  ] },
+  "img045": { "interior": false, "scene": "blueprint floor plan", "pieces": [] },
+  "img046": { "interior": false, "scene": "exterior of a wooden chalet on a pebble beach", "pieces": [] },
+  "img047": { "interior": true, "scene": "book page with two old photos: dining corner and stone fireplace corner", "pieces": [
+    { "kind": "table", "box": [0.16, 0.59, 0.38, 0.85], "sure": true, "note": "dining table in left photo" },
+    { "kind": "table", "box": [0.80, 0.47, 1.00, 0.80], "sure": false, "note": "fabric-skirted table or cabinet at right of right photo" }
+  ] },
+  "img048": { "interior": false, "scene": "engraving of a decorative plate with two figures", "pieces": [] },
+  "img049": { "interior": false, "scene": "engraving of a decorative plate with two figures", "pieces": [] },
+  "img050": { "interior": true, "scene": "small lounge with TV on console table, sofa back in foreground, terrace beyond", "pieces": [
+    { "kind": "table", "box": [0.39, 0.49, 0.59, 0.70], "sure": true, "note": "ornate silver console table under TV" },
+    { "kind": "table", "box": [0.42, 0.61, 0.58, 0.77], "sure": true, "note": "round black coffee table in front of console" },
+    { "kind": "cabinet", "box": [0.83, 0.36, 1.00, 0.63], "sure": true, "note": "white cabinet with fretwork doors on terrace, seen through glass" }
+  ] }
+}

@@ -6,9 +6,9 @@ A responsive web app for modelling a home or office room by room, planning stora
 
 - **Stack:** TypeScript, React 19, Vite, React Router, Zustand, IndexedDB (`idb`), Three.js.
 - **Why Three.js (not Babylon.js):** the model is simple measured geometry (floors, wall planes, boxes, sprites). Three.js is the smaller dependency, is loaded only when the 3D view is opened (its own chunk), and `OrbitControls` gives touch, mouse and trackpad orbiting out of the box. Babylon's extra engine features (physics, GUI, inspector) are not needed.
-- **Video is a capture aid, not a measuring tool.** The walk-through records which rooms exist, how they connect, and gives reference frames. It does not produce exact dimensions or a photorealistic model. Every wall length, ceiling height and doorway is typed in by a person; estimates are stored separately and never count as verified.
-- **Setup is gated.** A house is a clearly labelled *incomplete draft* until every room has video, a confirmed name, measured walls and ceiling, and measured, confirmed doorways that join the house into one consistent plan. There is no "measure later" or "skip". Search, the house model and inventory are locked until then.
-- **The house is modular.** Rooms have no stored position: the plan is derived from each room's own walls plus explicit doorway records. Repairing or re-recording one room never requires redoing another.
+- **Setup is drawn, then photographed.** The user draws each room as a rectangle on a grid (dragging them together like arranging displays), drops doors onto the walls, names the rooms, then takes one photo of each room from a doorway. Ceilings start at 2.5 m. There is no video step: an earlier guided video walk-through was replaced because its motion warnings made it unusable in practice. Houses created with that flow still open with it.
+- **Setup is gated.** A house is a clearly labelled *incomplete draft* until every room is named, has a door, and has its photo (or is marked as having nothing to store). Search, the house model and inventory are locked until then.
+- **The house is modular.** Each room carries its own rectangle and position; doors are explicit records attached to a wall. Moving or resizing one room re-attaches its doors and leaves every other room, and all inventory, untouched.
 - **Backend behind an interface.** `src/data/backend/types.ts` defines everything the app needs. Two implementations ship:
   - `LocalBackend` — runs fully in the browser (no account, no network). Default when nothing is configured.
   - `SupabaseBackend` — Supabase Auth, Postgres with row-level security, Realtime, Storage. Enabled by two public env vars.
@@ -130,6 +130,25 @@ Everything is detected at runtime (`src/capture/support.ts`, shown under **Setti
 | Service worker | Offline app shell | App still works online; data is in IndexedDB either way |
 | WebXR / depth sensors | Not used by the baseline | Optional future enhancement behind `ReconstructionService` |
 
+## Setup flow
+
+1. **Floor plan** (`src/features/setup/PlanBuilder.tsx`, rules in `src/domain/plan.ts`): *Add room* puts a rectangle on a 1 m grid. Drag it to move (it snaps to the grid and clicks against neighbouring rooms), drag a corner to resize in 10 cm steps, or type exact sizes. Drag the door chip onto a wall; a door on a wall shared by two rooms joins them, otherwise it leads outside. Doors can be slid along a wall or onto another one, and are re-attached automatically when rooms move.
+2. **Room photos** (`PhotoStep.tsx`, `DoorPhoto.tsx`): for each room, stand in a doorway and take one photo. The live viewfinder shows corner marks for the far corners and a floor band, and — where the phone reports its tilt — says when to tilt up or down or straighten. The tilt at the moment of the photo is saved with it. A photo can also be chosen from the gallery.
+3. **Storage**: each photo goes straight to the storage finder (below). What is confirmed is placed in the room using the door the photo was taken from.
+4. **Finish**.
+
+### Where found storage is placed (`src/domain/placement.ts`)
+
+A door photo is taken from a known spot looking into a rectangle of known size, which is enough for a rough placement:
+
+- how far left or right a piece is in the picture gives the direction to it from the door;
+- storage furniture almost always stands against a wall, so it is placed where that direction meets a wall, turned to run along that wall;
+- where its bottom edge meets the floor (using the saved tilt) gives a second distance estimate, which keeps a free-standing table out in the room;
+- pieces along the same wall are slid apart so a row of cupboards is a row, in the right order, never a pile;
+- width comes from where the box's left and right edges meet the wall, height from its top edge; tables use a standard height because their tops are hidden by what stands on them.
+
+Positions and sizes are estimates and are labelled "Size estimated" until the user measures a piece. The method assumes the phone's normal 1× camera (about 67° across the long side), a camera height of about 1.45 m, and that the photo was aimed at the middle of the room. Without a door (or for a photo taken elsewhere) pieces are simply lined up side by side along one wall.
+
 ## Storage finder (photo → storage furniture only)
 
 Real rooms are cluttered, so HomeBox models **only the furniture that holds things** — desks, tables, drawer units, cabinets, cupboards, shelves, fridges. Laptops, monitors, pens, bags and everything else are never drawn; they are *items* the user adds to a piece.
@@ -147,14 +166,39 @@ Real rooms are cluttered, so HomeBox models **only the furniture that holds thin
 
 In the House view only rooms and storage are drawn. Tapping a piece opens it: choose the drawer / shelf / top, see what is there, and type new things straight into Quick add.
 
+## How accurate is the storage finder? (100-photo test)
+
+**Photos.** 100 interior photos from Wikimedia Commons (bedrooms, kitchens, living and dining rooms, studies, pantries, utility rooms). PropertyGuru could not be used: it serves a bot challenge to automated requests, which was not worked around. The set is more varied and older than typical flat listings (it includes museum rooms, black-and-white photos and renders), and 25 of the 100 turned out not to be room interiors at all (floor plans, exteriors, drawings); those are kept as "should find nothing" cases. The list of photos is in `tools/eval/baseline/photos.json`.
+
+**Baseline.** Every photo was labelled by eye, independently of the detector, under strict written rules: one entry per physical piece of storage furniture (tables, counters, cabinets, drawers, cupboards, shelving, fridges), at least about 40% visible and 2% of the picture, with a box and a "sure / not sure" flag; chairs, sofas, beds, appliances, decor and loose items never count. That gave **193 pieces, 157 of them clear-cut**, in 75 interiors (`tools/eval/baseline/part*.json`). The boxes are estimates drawn by eye, so a proposal counts as the same piece when the boxes overlap reasonably, contain each other's centres, or one lies mostly inside the other.
+
+**Result.**
+
+| | Before this round | Now |
+|---|---|---|
+| Baseline pieces found | 66.3% (128 / 193) | **71.0%** (137 / 193) |
+| Clear-cut pieces found | 74.5% | **79.0%** |
+| Proposals that are real storage | 67.7% (128 / 189) | 64.9% (137 / 211) |
+| …counting only confident proposals (not marked "?") | — | **78.4%** (127 / 162) |
+| Right type, of pieces found | 64.1% exact, 75.8% same family | 63.5% exact, 78.1% same family |
+| Photos with nothing missed and nothing extra | 40 / 100 | 40 / 100 |
+
+So the app is **not as accurate as a person**: it finds about four in five clear pieces of storage, and roughly one proposal in three is wrong or a duplicate (one in five among the confident ones). That is why every result goes through the review screen, with low-confidence proposals drawn dashed and marked "?".
+
+**What changed.** The detector is now also asked for the furniture it was missing — kitchen cabinets and islands, built-in wardrobes, TV consoles, sideboards, bedside tables, dressers, bookcases, display cabinets — and for more things to ignore (benches, cribs, pianos, stoves, sinks, fireplaces, trunks, staircases). That found 9 more baseline pieces at the cost of more low-confidence proposals. Stricter variants were measured and rejected: merging overlapping boxes more aggressively lost real pieces, and demanding more confidence for drawers would have dropped real low-scoring pieces.
+
+**What it still gets wrong.** Misses: shelving seen at a steep angle or split across a wall, tables partly hidden by chairs or cloths, wall-hung kitchen cabinets, mirrored sliding wardrobes. Extras: the same sideboard reported under two or three names, a desk's own drawer pedestal as a separate piece, trunks, and occasional misreads (a shuttered window as shelving, a four-poster bed or a door as a cupboard).
+
+**Re-running it.** `tools/eval/fetch.cjs` downloads the photos, `predict.cjs` applies the app's own filtering rules to saved detector output, `score.cjs` compares that with the baseline and writes a per-photo list of misses and extras, and `annotate.cjs` draws the boxes for inspection. To test on your own listing photos, label them in the same JSON format and point the scripts at them.
+
 ## Phase status
 
 Stated honestly against each phase's acceptance criteria. "Verified" means exercised in a real browser during development, in addition to the unit tests.
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | App shell, Pages pipeline, backend interface, house creation, mandatory video flow, room marking, resumable drafts | **Implemented.** Verified: shell, routing, house creation, uploaded-video walk-through with room marking and reference frames, camera-denied fallback, draft persistence. **Not yet verified:** the live-camera recording path on real phones (the development browser had no camera), and the GitLab pipeline itself (needs a GitLab project to run in). |
-| 2 | Measurement gate, room checklist, wall/opening dimensions, connection validation, floorplan editor, units, names | **Implemented and verified** (contradictory walls, impossible values, doorway that does not fit, unconfirmed rooms, gate blocks completion and locked routes). |
+| 1 | App shell, Pages pipeline, backend interface, house creation, setup flow, resumable drafts | **Implemented.** Setup is now draw-the-plan plus one door photo per room; verified in a desktop browser (drawing, dragging, doors, undo, photo from a file, storage placed along walls). **Not yet verified:** the live camera viewfinder, tilt guidance and touch dragging on a real phone. The earlier video walk-through remains only for houses already created with it. |
+| 2 | Setup gate, room sizes, doors, validation, units, names | **Implemented and verified.** Room sizes come from the grid or typed values; ceilings default to 2.5 m; a room needs a name, a door and a photo (or "nothing to store") before setup can complete; overlapping rooms are flagged. The strict tape-measure gate of the first version was removed at the owner's request, so sizes are as accurate as the user draws them. |
 | 3 | Storage objects and locations, inventory lists, Quick Add, quantities, restock, history, search | **Implemented and verified.** |
 | 4 | 2D/3D rendering, room repair, planned objects, compartments, linked search highlights | **Implemented.** Verified: plan + 3D with numbered beacons, room-level edit with impact preview, checkpoints. Wall dragging by pointer is covered by unit tests of the geometry but was not exercised by hand on a touch device. |
 | 5 | Auth, membership, cloud assets, realtime events, outbox, conflicts, sync UX | **Partly met — not claimed complete.** The protocol, outbox, dedup, conflict rules, roles and invites are implemented and run against the on-device backend. The Supabase adapter and `schema.sql` are written to the same contract but **have not been run against a live Supabase project**. Push notifications are not implemented (by design they would only prompt a refresh). |

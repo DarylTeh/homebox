@@ -90,6 +90,11 @@ export interface House extends EntityBase {
     completedAt?: string;
     completedBy?: ID;
     sessionId: ID | null;
+    /**
+     * How the house is set up. 'plan' (current): the user draws rooms and doors, then takes one
+     * photo of each room from a doorway. Absent / 'video': the older guided video walk-through.
+     */
+    mode?: 'plan' | 'video';
     /** The user confirmed the list of room connections is complete. */
     connectionsConfirmed: boolean;
     /** The user confirmed the storage they want in the initial inventory. */
@@ -147,6 +152,12 @@ export interface Room extends EntityBase {
   geometryVersion: number;
   /** Bumped whenever this room's footage is replaced. */
   scanVersion: number;
+  /** Plan mode: top-left corner of the room rectangle on its floor's plan, in mm. */
+  pos?: { x: number; y: number };
+  /** Plan mode: photos of the room taken from a doorway (image data is kept on the device). */
+  photos?: { id: ID; connectionId: ID | null; takenAt: string; pitchDown?: number }[];
+  /** Plan mode: the user chose not to photograph this room (nothing to store there). */
+  noPhoto?: boolean;
   notes: string;
 }
 

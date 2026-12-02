@@ -84,7 +84,7 @@ export const onDeviceStorageDetector: StorageDetector = {
     bitmap.close?.();
 
     const labels = [...STORAGE_PROMPTS.map((p) => p.prompt), ...CLUTTER_PROMPTS];
-    const out = await pipe(canvas, labels, { threshold: 0.05, top_k: 80, percentage: true });
+    const out = await pipe(canvas, labels, { threshold: 0.06, top_k: 160, percentage: true });
     const raw: RawDetection[] = out.map((d) => ({ label: d.label, score: d.score, box: { x0: d.box.xmin, y0: d.box.ymin, x1: d.box.xmax, y1: d.box.ymax } }));
     return raw;
   },

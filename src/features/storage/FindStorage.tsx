@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ID, Room, StorageKind } from '../../domain/types';
 import { STORAGE_TEMPLATES, makeStorage, templateFor } from '../../domain/factory';
-import { roomBounds } from '../../domain/geometry';
+import { DIRS, wallStart } from '../../domain/geometry';
+import { placeFromPhoto, placeInRow, shotFromDoor } from '../../domain/placement';
 import { UNSURE_BELOW, leftToRight, type Box, type StorageCandidate } from '../../domain/storageDetect';
 import { framesOfRoom } from '../../data/db';
 import { commit, currentIds, getData, notify, type Change } from '../../data/store';
@@ -16,7 +17,19 @@ const COLORS = ['#b9502b', '#2f6f8f', '#4d7355', '#8a5a9e', '#a8690a', '#3f6f6a'
  * monitors, bags and the rest of the room's contents are never turned into
  * model objects — they are items, added to a piece afterwards.
  */
-export function FindStorage({ room, onClose, onAdded }: { room: Room; onClose: () => void; onAdded?: (firstId: ID) => void }) {
+export function FindStorage({
+  room, onClose, onAdded, initial, doorId, pitchDown,
+}: {
+  /** How far the phone was tilted down when the photo was taken, if known. */
+  pitchDown?: number;
+  room: Room;
+  onClose: () => void;
+  onAdded?: (firstId: ID) => void;
+  /** A photo already taken (the door photo): detection starts straight away. */
+  initial?: { url: string; blob: Blob };
+  /** The doorway the photo was taken from, which lets pieces be placed along the right walls. */
+  doorId?: ID | null;
+}) {
   const detector = onDeviceStorageDetector;
   const [frames, setFrames] = useState<{ url: string; blob: Blob }[]>([]);
   const [photo, setPhoto] = useState<{ url: string; blob: Blob } | null>(null);
@@ -28,6 +41,14 @@ export function FindStorage({ room, onClose, onAdded }: { room: Room; onClose: (
   const imgWrap = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const supported = useMemo(detectorSupported, []);
+  const started = useRef(false);
+  useEffect(() => {
+    if (initial && !started.current) {
+      started.current = true;
+      void run(initial);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     let made: string[] = [];
@@ -93,36 +114,48 @@ export function FindStorage({ room, onClose, onAdded }: { room: Room; onClose: (
     setDraft(null);
   };
 
-  const add = () => {
+  const add = async () => {
     if (!found?.length) return;
     const { houseId, userId } = currentIds();
-    const b = roomBounds(room);
     const existing = Object.values(getData().storageObject).filter((o) => !o.deletedAt && o.roomId === room.id);
+    const pieces = found.map((c) => ({ id: c.id, kind: c.kind, box: c.box, onTopOf: c.onTopOf }));
+
+    // With a door photo, work out where each piece stands. Otherwise line them up along a wall.
+    const conn = doorId ? getData().connection[doorId] : null;
+    const end = conn ? (conn.a.roomId === room.id ? conn.a : conn.b?.roomId === room.id ? conn.b : null) : null;
+    const ws = end?.wallId ? wallStart(room, end.wallId) : null;
+    let placed;
+    if (conn && end && ws && photo) {
+      const bitmap = await createImageBitmap(photo.blob);
+      const along = (end.offset.mm ?? 0) + (conn.width.mm ?? 800) / 2;
+      const centre = { x: ws.start.x + DIRS[ws.dir].x * along, y: ws.start.y + DIRS[ws.dir].y * along };
+      placed = placeFromPhoto(room, shotFromDoor(room, centre, bitmap.width, bitmap.height, pitchDown ?? 0), pieces);
+      bitmap.close?.();
+    } else {
+      placed = placeInRow(room, pieces);
+    }
+
     const idOf = new Map<string, ID>();
     const changes: Change[] = [];
-    const made = new Map<string, { x: number; y: number }>();
-    // Bases first, so a stacked piece can take its base's position.
+    // Bases first, so a stacked piece can refer to its base.
     const ordered = [...found].sort((a, c) => Number(!!a.onTopOf) - Number(!!c.onTopOf));
     const counts = new Map<StorageKind, number>();
     for (const c of ordered) {
       const n = (counts.get(c.kind) ?? existing.filter((o) => o.kind === c.kind).length) + 1;
       counts.set(c.kind, n);
+      const p = placed.get(c.id);
       const t = templateFor(c.kind).size;
-      const base = c.onTopOf ? made.get(c.onTopOf) : undefined;
-      // A photo gives left-to-right order but no depth: line pieces up along the far wall for the user to drag.
-      const cx = (c.box.x0 + c.box.x1) / 2;
-      const pos = base ?? {
-        x: Math.round(Math.min(b.maxX - t.w / 2, Math.max(b.minX + t.w / 2, b.minX + cx * (b.maxX - b.minX))) / 50) * 50,
-        y: b.minY + t.d / 2 + 50,
-      };
-      const { object, locations } = makeStorage(houseId, userId, room.id, c.kind, 'captured', n, pos);
+      const { object, locations } = makeStorage(houseId, userId, room.id, c.kind, 'captured', n, { x: p?.x ?? t.w / 2, y: p?.y ?? t.d / 2 });
+      object.rot = p?.rot ?? 0;
+      // Sizes read off a photo are estimates: shown as such until the piece is measured.
+      object.size = { w: p?.w ?? t.w, d: p?.d ?? t.d, h: p?.h ?? t.h };
+      object.sizeVerified = false;
       object.onTopOf = c.onTopOf ? idOf.get(c.onTopOf) ?? null : null;
       idOf.set(c.id, object.id);
-      made.set(c.id, pos);
       changes.push({ put: object }, ...locations.map((l) => ({ put: l })));
     }
     commit(changes, { undo: `Add ${found.length} storage piece${found.length === 1 ? '' : 's'}` });
-    notify(`Added ${found.length} storage piece${found.length === 1 ? '' : 's'} to ${room.name}. Measure each one and drag it to where it stands.`, 'success');
+    notify(`Added ${found.length} storage piece${found.length === 1 ? '' : 's'} to ${room.name}. Positions and sizes are estimates — drag or measure them if they look off.`, 'success');
     onAdded?.(idOf.get(ordered[0].id)!);
     onClose();
   };
@@ -137,8 +170,8 @@ export function FindStorage({ room, onClose, onAdded }: { room: Room; onClose: (
       footer={
         found ? (
           <>
-            <button className="btn" onClick={() => { setFound(null); setPhoto(null); setDrawing(false); }}>Use another photo</button>
-            <button className="btn primary" disabled={!found.length} onClick={add}>Add {found.length} piece{found.length === 1 ? '' : 's'}</button>
+            <button className="btn" onClick={() => (initial ? onClose() : (setFound(null), setPhoto(null), setDrawing(false)))}>{initial ? 'Skip' : 'Use another photo'}</button>
+            <button className="btn primary" disabled={!found.length} onClick={() => void add()}>Add {found.length} piece{found.length === 1 ? '' : 's'}</button>
           </>
         ) : undefined
       }

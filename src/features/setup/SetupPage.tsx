@@ -11,8 +11,12 @@ import { RoomFrames, RoomsStep } from './RoomsStep';
 import { RoomMeasure } from './RoomMeasure';
 import { ConnectionsStep } from './ConnectionsStep';
 import { StorageStep } from './StorageStep';
+import { PlanBuilder } from './PlanBuilder';
+import { PhotoStep } from './PhotoStep';
 
-const STEPS: SetupStep[] = ['capture', 'rooms', 'measure', 'connections', 'storage'];
+const VIDEO_STEPS: SetupStep[] = ['capture', 'rooms', 'measure', 'connections', 'storage'];
+const PLAN_STEPS: SetupStep[] = ['layout', 'photos', 'storage'];
+const stepsFor = (mode: string | undefined): SetupStep[] => (mode === 'plan' ? PLAN_STEPS : VIDEO_STEPS);
 
 function MeasureStep({ model }: { model: Model }) {
   const { rooms, issues } = model;
@@ -71,6 +75,8 @@ function ReviewStep({ model }: { model: Model }) {
   const { houseId, userId } = currentIds();
   const navigate = useNavigate();
   const by = issuesByStep(issues);
+  const STEPS = stepsFor(house!.setup.mode);
+  const plan = house!.setup.mode === 'plan';
   const complete = house!.setup.status === 'complete';
 
   const finish = () => {
@@ -88,7 +94,7 @@ function ReviewStep({ model }: { model: Model }) {
     <div className="stack lg">
       {issues.length === 0 ? (
         <section className="callout ok stack">
-          <h2><Icon name="check" /> Everything is measured and confirmed</h2>
+          <h2><Icon name="check" /> {plan ? 'Everything is ready' : 'Everything is measured and confirmed'}</h2>
           <p style={{ margin: 0 }}>{rooms.length} rooms, {connections.length} doorways, {objects.length} storage pieces.</p>
           {!complete && <div><button className="btn primary lg" onClick={finish}>Complete house setup</button></div>}
           {complete && <div><Link className="btn primary" to={`/h/${houseId}/home`}>Open the house</Link></div>}
@@ -97,7 +103,9 @@ function ReviewStep({ model }: { model: Model }) {
         <section className="callout stack">
           <h2>{issues.length} thing{issues.length === 1 ? '' : 's'} left before the house is ready</h2>
           <p style={{ margin: 0 }}>
-            Your progress is saved as a draft, and you can come back at any time. Search, the house model and inventory unlock once every room is recorded, measured and connected — measurements cannot be skipped or left for later.
+            {plan
+              ? 'Your progress is saved as a draft, and you can come back at any time. Search, the house model and inventory unlock once every room is drawn, named, has a door and has its photo.'
+              : 'Your progress is saved as a draft, and you can come back at any time. Search, the house model and inventory unlock once every room is recorded, measured and connected — measurements cannot be skipped or left for later.'}
           </p>
         </section>
       )}
@@ -119,10 +127,14 @@ export function SetupPage() {
   const params = useParams();
   const pending = useStore((s) => s.pending);
   const { house, issues } = model;
-  if (!house) return null;
   const by = issuesByStep(issues);
+  const STEPS = stepsFor(house?.setup.mode);
   const firstOpen = STEPS.find((s) => by[s].length > 0);
-  const step = (params.step as SetupStep | 'review' | undefined) ?? firstOpen ?? 'review';
+  // Choose the starting step once. After that the step only changes when the user moves on,
+  // never by itself because the current step happened to become complete.
+  const [entry] = useState<SetupStep | 'review'>(() => firstOpen ?? 'review');
+  if (!house) return null;
+  const step = (params.step as SetupStep | 'review' | undefined) ?? entry;
   const complete = house.setup.status === 'complete';
   const total = STEPS.length;
   // Capture gates the later steps' usefulness but not access: a draft can be filled in any order.
@@ -137,7 +149,7 @@ export function SetupPage() {
           <h1 style={{ marginBottom: 0 }}>{complete ? 'House setup' : 'Set up your house'}</h1>
           <p className="muted small" style={{ margin: 0 }}>
             {complete
-              ? issues.length ? `Setup was completed, but ${issues.length} thing${issues.length === 1 ? ' needs' : 's need'} attention after later changes.` : 'Setup is complete. You can still re-record or re-measure rooms here.'
+              ? issues.length ? `Setup was completed, but ${issues.length} thing${issues.length === 1 ? ' needs' : 's need'} attention after later changes.` : house.setup.mode === 'plan' ? 'Setup is complete. You can still change rooms, doors and photos here.' : 'Setup is complete. You can still re-record or re-measure rooms here.'
               : `Incomplete draft — ${issues.length} thing${issues.length === 1 ? '' : 's'} left. Saved on this device${pending ? ' (syncing…)' : ''}.`}
           </p>
         </div>
@@ -157,6 +169,8 @@ export function SetupPage() {
         </NavLink>
       </nav>
 
+      {step === 'layout' && <PlanBuilder model={model} />}
+      {step === 'photos' && <PhotoStep model={model} />}
       {step === 'capture' && <CaptureStep model={model} />}
       {step === 'rooms' && <RoomsStep model={model} />}
       {step === 'measure' && <MeasureStep model={model} />}

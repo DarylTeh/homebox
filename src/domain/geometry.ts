@@ -171,6 +171,8 @@ const UNPLACED_GAP_MM = 1500;
  * repairing one room re-flows only what is attached to it.
  */
 export function layoutHouse(rooms: Room[], connections: Connection[]): HouseLayout {
+  // Plan mode: every room was placed by hand, so there is nothing to derive.
+  if (rooms.length && rooms.every((r) => r.pos)) return placedLayout(rooms, connections);
   const byId = new Map(rooms.map((r) => [r.id, r]));
   const placements: Record<ID, Placement> = {};
   const mismatches: LayoutMismatch[] = [];
@@ -284,6 +286,48 @@ export function layoutHouse(rooms: Room[], connections: Connection[]): HouseLayo
     }
   }
   return { placements, mismatches, components, overlaps, bounds };
+}
+
+/** Layout for rooms that carry their own position. Floors are stacked down the page. */
+function placedLayout(rooms: Room[], connections: Connection[]): HouseLayout {
+  const placements: Record<ID, Placement> = {};
+  let offsetY = 0;
+  for (const levelId of [...new Set(rooms.map((r) => r.levelId))]) {
+    const level = rooms.filter((r) => r.levelId === levelId);
+    const minX = Math.min(...level.map((r) => r.pos!.x));
+    const minY = Math.min(...level.map((r) => r.pos!.y));
+    let maxY = 0;
+    for (const r of level) {
+      placements[r.id] = { x: r.pos!.x - minX, y: r.pos!.y - minY + offsetY, rot: 0 };
+      maxY = Math.max(maxY, r.pos!.y - minY + wallLen(r.walls[1]));
+    }
+    offsetY += maxY + 3000;
+  }
+  // Rooms joined by doors (or stairs).
+  const parent = new Map<ID, ID>(rooms.map((r) => [r.id, r.id]));
+  const find = (x: ID): ID => (parent.get(x) === x ? x : find(parent.get(x)!));
+  for (const c of connections) if (c.b && parent.has(c.a.roomId) && parent.has(c.b.roomId)) parent.set(find(c.a.roomId), find(c.b.roomId));
+  const groups = new Map<ID, ID[]>();
+  for (const r of rooms) groups.set(find(r.id), [...(groups.get(find(r.id)) ?? []), r.id]);
+
+  const overlaps: [ID, ID][] = [];
+  const cells = new Map<ID, Rect[]>();
+  for (const r of rooms) cells.set(r.id, rectCells(worldPolygon(r, placements[r.id])));
+  for (let i = 0; i < rooms.length; i++) {
+    for (let j = i + 1; j < rooms.length; j++) {
+      if (rooms[i].levelId === rooms[j].levelId && rectsOverlap(cells.get(rooms[i].id)!, cells.get(rooms[j].id)!, 40)) overlaps.push([rooms[i].id, rooms[j].id]);
+    }
+  }
+  const bounds = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+  for (const r of rooms) {
+    for (const p of worldPolygon(r, placements[r.id])) {
+      bounds.minX = Math.min(bounds.minX, p.x);
+      bounds.minY = Math.min(bounds.minY, p.y);
+      bounds.maxX = Math.max(bounds.maxX, p.x);
+      bounds.maxY = Math.max(bounds.maxY, p.y);
+    }
+  }
+  return { placements, mismatches: [], components: [...groups.values()], overlaps, bounds };
 }
 
 interface Rect {

@@ -6,6 +6,8 @@ import { closureError, dragWall, layoutHouse } from './geometry';
 import { setupIssues, type SetupInput } from './validation';
 import { applyEvent } from './sync';
 import { CLUTTER_PROMPTS, STORAGE_PROMPTS, leftToRight, selectStorage, type RawDetection } from './storageDetect';
+import { doorEnds, nearestWall, rewireDoors, roomRect, snapRect } from './plan';
+import { placeFromPhoto, placeInRow, shotFromDoor } from './placement';
 import { MESSY_BEDROOM, WARDROBE_BEDROOM, WORKSHOP_BENCH, type Row } from './storageDetect.fixtures';
 import { buildIndex, searchItems, searchPlaces } from './search';
 import { base, entered, estimate, makeConnection, makeRoom, makeWalls } from './factory';
@@ -213,6 +215,154 @@ describe('storage detection on real cluttered rooms', () => {
       { label: 'a shelving unit', score: 0.5, box: { x0: 0, y0: 0, x1: 0.99, y1: 0.98 } },
     ];
     expect(selectStorage(junk)).toEqual([]);
+  });
+});
+
+describe('draw-the-house plan', () => {
+  const planRoom = (name: string, x: number, y: number, w: number, d: number): Room => {
+    const r = makeRoom(H, U, 'L0', 0, name);
+    r.pos = { x, y };
+    r.walls = r.walls.map((wall, i) => ({ ...wall, length: entered(i % 2 === 0 ? w : d, U) }));
+    r.ceiling = entered(2500, U);
+    r.confirmed = true;
+    return r;
+  };
+  const hall = planRoom('Hall', 0, 0, 2000, 3000);
+  const kitchen = planRoom('Kitchen', 2000, 0, 3000, 3000);
+
+  it('a door on a shared wall joins the two rooms; elsewhere it leads outside', () => {
+    const shared = doorEnds([hall, kitchen], hall, 1, 1000, 800, U); // hall's right wall
+    expect(shared.b?.roomId).toBe(kitchen.id);
+    expect(shared.b?.wallId).toBe(kitchen.walls[3].id);
+    // Kitchen's left wall runs bottom to top, so its offset is measured from the bottom.
+    expect(shared.b?.offset.mm).toBe(3000 - 1000 - 800);
+    expect(doorEnds([hall, kitchen], hall, 3, 1000, 800, U).b).toBeNull();
+  });
+
+  it('uses the hand-placed positions and re-attaches doors when a room moves away', () => {
+    const c = makeConnection(H, U, 'door', hall.id, kitchen.id, false);
+    Object.assign(c, doorEnds([hall, kitchen], hall, 1, 1000, 800, U), { width: entered(800, U), height: entered(2000, U), confirmed: true });
+    const layout = layoutHouse([hall, kitchen], [c]);
+    expect(layout.placements[kitchen.id]).toEqual({ x: 2000, y: 0, rot: 0 });
+    expect(layout.components).toHaveLength(1);
+    const moved = { ...kitchen, pos: { x: 6000, y: 0 } };
+    const patches = rewireDoors([hall, moved], [c], U);
+    expect(patches).toHaveLength(1);
+    expect(patches[0].patch.b).toBeNull();
+  });
+
+  it('snaps a dragged room against its neighbour and finds the wall under a dropped door', () => {
+    expect(snapRect({ x: 2090, y: 40, w: 3000, d: 3000 }, [roomRect(hall)])).toMatchObject({ x: 2000, y: 0 });
+    const hit = nearestWall([hall, kitchen], { x: 3500, y: 3100 })!;
+    expect([hit.room.id, hit.wallIndex]).toEqual([kitchen.id, 2]);
+  });
+
+  it('plan setup needs a name, a door and a photo for every room — not a video', () => {
+    const room = { ...planRoom('', 0, 0, 3000, 3000) };
+    const input: SetupInput = {
+      house: house({ isSample: undefined, setup: { status: 'draft', mode: 'plan', sessionId: null, connectionsConfirmed: false, storageConfirmed: true } }),
+      session: null, rooms: [room], connections: [], segments: [], objects: [], locations: [],
+    };
+    const ids = setupIssues(input).map((i) => `${i.step}/${i.id.split(':')[0]}`);
+    expect(ids.sort()).toEqual(['layout/conn', 'layout/rooms', 'photos/photos']);
+    const door = makeConnection(H, U, 'door', room.id, null, false);
+    Object.assign(door, doorEnds([room], room, 2, 1000, 800, U), { width: entered(800, U), height: entered(2000, U), confirmed: true });
+    const done = { ...room, name: 'Study', nameConfirmed: true, photos: [{ id: 'p', connectionId: door.id, takenAt: 'now' }] };
+    expect(setupIssues({ ...input, rooms: [done], connections: [door] })).toEqual([]);
+  });
+});
+
+describe('placing storage from a door photo', () => {
+  // A 4 m × 3 m room photographed from the middle of its bottom wall, landscape.
+  const room = makeRoom(H, U, 'L0', 0, 'Room');
+  room.walls = room.walls.map((w, i) => ({ ...w, length: entered(i % 2 === 0 ? 4000 : 3000, U) }));
+  const shot = shotFromDoor(room, { x: 2000, y: 3000 }, 1600, 1200);
+  const tanH = Math.tan((shot.hfov * Math.PI) / 360);
+  const tanV = Math.tan((shot.vfov * Math.PI) / 360);
+  /** Where a point on the far wall at plan x and a given height appears in the photo. */
+  const project = (x: number, y: number, height: number) => {
+    const forward = shot.camera.y - y;
+    return { u: 0.5 + (x - shot.camera.x) / forward / (2 * tanH), v: 0.5 + (shot.cameraHeightMm - height) / forward / (2 * tanV) };
+  };
+  const boxOf = (x0: number, x1: number, height: number) => ({ x0: project(x0, 0, 0).u, x1: project(x1, 0, 0).u, y0: project(x0, 0, height).v, y1: 0.99 });
+
+  it('puts pieces against the far wall in the right place and roughly the right size', () => {
+    const placed = placeFromPhoto(room, shot, [
+      { id: 'a', kind: 'cabinet', box: boxOf(500, 1500, 900), onTopOf: null },
+      { id: 'b', kind: 'cupboard', box: boxOf(2600, 3800, 2000), onTopOf: null },
+    ]);
+    const a = placed.get('a')!;
+    const b = placed.get('b')!;
+    expect(a.wall).toBe(0);
+    expect(Math.abs(a.x - 1000)).toBeLessThanOrEqual(100);
+    expect(a.y).toBeLessThan(400);
+    expect(Math.abs(a.w - 1000)).toBeLessThanOrEqual(100);
+    expect(Math.abs(a.h - 900)).toBeLessThanOrEqual(150);
+    expect(Math.abs(b.x - 3200)).toBeLessThanOrEqual(100);
+    expect(Math.abs(b.w - 1200)).toBeLessThanOrEqual(100);
+    expect(Math.abs(b.h - 2000)).toBeLessThanOrEqual(200);
+  });
+
+  it('a row of cupboards along one wall never overlaps and keeps its order', () => {
+    const row = [0, 1, 2, 3].map((i) => ({ id: `c${i}`, kind: 'cupboard' as const, box: boxOf(400 + i * 750, 400 + i * 750 + 900, 2000), onTopOf: null }));
+    const placed = [...placeFromPhoto(room, shot, row).values()].sort((p, q) => p.x - q.x);
+    for (let i = 1; i < placed.length; i++) expect(placed[i].x - placed[i].w / 2).toBeGreaterThanOrEqual(placed[i - 1].x + placed[i - 1].w / 2 - 51);
+    expect(placed.every((p) => p.wall === 0 && p.x - p.w / 2 >= -51 && p.x + p.w / 2 <= 4051)).toBe(true);
+  });
+
+  it('a piece standing on another shares its spot and gets its own height', () => {
+    const base = boxOf(1500, 2500, 800);
+    const top = { ...boxOf(1500, 2500, 1500), y1: base.y0 };
+    const placed = placeFromPhoto(room, shot, [
+      { id: 'base', kind: 'drawers', box: base, onTopOf: null },
+      { id: 'top', kind: 'shelf', box: top, onTopOf: 'base' },
+    ]);
+    expect([placed.get('top')!.x, placed.get('top')!.y]).toEqual([placed.get('base')!.x, placed.get('base')!.y]);
+    expect(Math.abs(placed.get('top')!.h - 700)).toBeLessThanOrEqual(200);
+  });
+
+  it('a table whose feet are in front of the far wall is left free-standing', () => {
+    // Portrait photo, phone tilted 15° down. The table's feet are about 1.5 m into the room.
+    const tilted = shotFromDoor(room, { x: 2000, y: 3000 }, 1200, 1600, 15);
+    const tv = Math.tan((tilted.vfov * Math.PI) / 360);
+    const footRow = 0.5 + Math.tan(Math.atan(tilted.cameraHeightMm / 1500) - (15 * Math.PI) / 180) / (2 * tv);
+    const placed = placeFromPhoto(room, tilted, [{ id: 'table', kind: 'table', box: { x0: 0.3, x1: 0.7, y0: 0.6, y1: footRow }, onTopOf: null }]);
+    expect(placed.get('table')!.wall).toBeNull();
+    expect(Math.abs(placed.get('table')!.y - 1000)).toBeLessThanOrEqual(150);
+  });
+
+  it('works from a door at the side of the room, looking diagonally across it', () => {
+    // Door in the bottom-left corner (typical HDB bedroom). The camera aims at the middle of the room.
+    const corner = shotFromDoor(room, { x: 450, y: 3000 }, 1600, 1200);
+    expect(corner.facing.x).toBeGreaterThan(0.3); // looking across, not straight ahead
+    const th = Math.tan((corner.hfov * Math.PI) / 360);
+    const right = { x: -corner.facing.y, y: corner.facing.x };
+    /** Horizontal image position of a point on the floor plan, seen from the corner door. */
+    const u = (x: number, y: number) => {
+      const dx = x - corner.camera.x;
+      const dy = y - corner.camera.y;
+      return 0.5 + (dx * right.x + dy * right.y) / (dx * corner.facing.x + dy * corner.facing.y) / (2 * th);
+    };
+    // A wardrobe on the far (top) wall towards the right, and a cabinet half-way down the right-hand wall.
+    const placed = placeFromPhoto(room, corner, [
+      { id: 'wardrobe', kind: 'cupboard', box: { x0: u(2400, 0), x1: u(3600, 0), y0: 0.1, y1: 0.99 }, onTopOf: null },
+      { id: 'side', kind: 'cabinet', box: { x0: u(4000, 900), x1: u(4000, 1900), y0: 0.3, y1: 0.99 }, onTopOf: null },
+    ]);
+    const w = placed.get('wardrobe')!;
+    const s = placed.get('side')!;
+    expect(w.wall).toBe(0);
+    expect(Math.abs(w.x - 3000)).toBeLessThanOrEqual(150);
+    expect(Math.abs(w.w - 1200)).toBeLessThanOrEqual(150);
+    expect(s.wall).toBe(1);
+    expect(s.rot).toBe(90);
+    expect(Math.abs(s.y - 1400)).toBeLessThanOrEqual(150);
+    expect(s.x).toBeGreaterThan(3600);
+  });
+
+  it('without a door photo, pieces are lined up side by side', () => {
+    const placed = [...placeInRow(room, [0, 1, 2].map((i) => ({ id: `r${i}`, kind: 'cupboard' as const, box: { x0: i * 0.3, y0: 0.2, x1: i * 0.3 + 0.25, y1: 0.9 }, onTopOf: null }))).values()];
+    expect(placed.map((p) => p.x)).toEqual([...placed.map((p) => p.x)].sort((a, b) => a - b));
+    for (let i = 1; i < placed.length; i++) expect(placed[i].x - placed[i].w / 2).toBeGreaterThanOrEqual(placed[i - 1].x + placed[i - 1].w / 2);
   });
 });
 

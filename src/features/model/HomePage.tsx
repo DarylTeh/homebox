@@ -116,18 +116,21 @@ function RepairPanel({ model, room }: { model: Model; room: Room }) {
         <UnitToggle system={model.house!.units} />
       </div>
       <p className="small muted" style={{ margin: 0 }}>
-        Only this room changes. Drag a wall in the plan for a rough adjustment, then tap its dimension and type the measured value.
+        {room.pos ? 'Drag storage to where it stands, add planned pieces, or open the floor plan to change the room itself.' : 'Only this room changes. Drag a wall in the plan for a rough adjustment, then tap its dimension and type the measured value.'}
       </p>
       {issues.length > 0 && (
         <div className="stack">
           {issues.slice(0, 5).map((i) => <div className="issue" key={i.id}><span>{i.message}</span><span className="fix">{i.fix}</span></div>)}
         </div>
       )}
-      <details open>
+      {room.pos && (
+        <Link className="btn" to="../setup/layout" relative="path"><Icon name="edit" size={18} /> Change rooms, sizes and doors</Link>
+      )}
+      <details open={!room.pos} hidden={!!room.pos}>
         <summary><strong>Walls and ceiling</strong></summary>
         <div style={{ marginTop: '0.6rem' }}><RoomMeasure model={model} room={room} issues={issues} guard /></div>
       </details>
-      <details>
+      <details hidden={!!room.pos}>
         <summary><strong>Doorways ({conns.length})</strong></summary>
         <div className="stack" style={{ marginTop: '0.6rem' }}>
           {conns.map((c) => (
@@ -139,7 +142,7 @@ function RepairPanel({ model, room }: { model: Model; room: Room }) {
           <Link className="btn sm" to="../setup/connections" relative="path"><Icon name="plus" size={16} /> Add or review doorways</Link>
         </div>
       </details>
-      <details>
+      <details open={!!room.pos}>
         <summary><strong>Storage and planning</strong></summary>
         <div style={{ marginTop: '0.6rem' }}>
           <p className="small muted">New pieces added here are <strong>planned</strong> placeholders (dashed) for trying out a layout. Mark one as real once it exists and you have measured it.</p>
@@ -150,7 +153,7 @@ function RepairPanel({ model, room }: { model: Model; room: Room }) {
         <summary><strong>Checkpoints and rollback</strong></summary>
         <div style={{ marginTop: '0.6rem' }}><Checkpoints model={model} room={room} /></div>
       </details>
-      <Link className="btn sm" to="../setup/capture" relative="path"><Icon name="video" size={16} /> Re-record this room’s video</Link>
+      <Link className="btn sm" to={room.pos ? '../setup/photos' : '../setup/capture'} relative="path"><Icon name="video" size={16} /> {room.pos ? 'Take a new photo of this room' : 'Re-record this room’s video'}</Link>
     </div>
   );
 }
@@ -463,7 +466,7 @@ export default function HomePage() {
             selectedRoomId={roomId} selectedObjectId={objectId} highlights={highlights} showDims={editing} fitRoomId={roomId}
             editable={editing} onSelectRoom={selectRoom} onSelectObject={selectObject} onSelectLocation={selectLocation}
             onSelectWall={editing ? (r, w) => setWallEdit({ roomId: r, wallId: w }) : undefined}
-            onDragWall={editing ? onDragWall : undefined}
+            onDragWall={editing && house.setup.mode !== 'plan' ? onDragWall : undefined}
             onMoveObject={editing ? (id, x, y) => commit(moveStackChanges(id, x, y), { undo: 'Move storage' }) : undefined}
           />
         )}

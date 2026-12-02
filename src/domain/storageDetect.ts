@@ -54,19 +54,37 @@ export interface StorageCandidate {
 
 /** Text prompts given to the detector, and the storage kind each one means. */
 export const STORAGE_PROMPTS: { prompt: string; kind: StorageKind }[] = [
+  // tables and worktops
   { prompt: 'a desk', kind: 'table' },
   { prompt: 'a table', kind: 'table' },
+  { prompt: 'a dining table', kind: 'table' },
+  { prompt: 'a coffee table', kind: 'table' },
+  { prompt: 'a kitchen counter', kind: 'counter' },
+  { prompt: 'a kitchen island', kind: 'counter' },
+  { prompt: 'a bathroom vanity', kind: 'counter' },
+  // drawers
   { prompt: 'a chest of drawers', kind: 'drawers' },
   { prompt: 'a drawer unit', kind: 'drawers' },
+  { prompt: 'a dresser', kind: 'drawers' },
+  { prompt: 'a bedside table', kind: 'drawers' },
+  // cabinets
   { prompt: 'a cabinet', kind: 'cabinet' },
+  { prompt: 'kitchen cabinets', kind: 'cabinet' },
+  { prompt: 'a sideboard', kind: 'cabinet' },
+  { prompt: 'a tv console', kind: 'cabinet' },
+  { prompt: 'a filing cabinet', kind: 'cabinet' },
+  // tall cupboards
   { prompt: 'a cupboard', kind: 'cupboard' },
   { prompt: 'a wardrobe', kind: 'cupboard' },
+  { prompt: 'a built-in wardrobe', kind: 'cupboard' },
+  // shelving
   { prompt: 'a bookshelf', kind: 'shelf' },
+  { prompt: 'a bookcase', kind: 'shelf' },
   { prompt: 'a shelf', kind: 'shelf' },
   { prompt: 'a shelving unit', kind: 'shelf' },
-  { prompt: 'a refrigerator', kind: 'fridge' },
-  { prompt: 'a kitchen counter', kind: 'counter' },
+  { prompt: 'a display cabinet', kind: 'shelf' },
   { prompt: 'a shoe rack', kind: 'shoe_rack' },
+  { prompt: 'a refrigerator', kind: 'fridge' },
 ];
 
 /**
@@ -76,12 +94,13 @@ export const STORAGE_PROMPTS: { prompt: string; kind: StorageKind }[] = [
 export const CLUTTER_PROMPTS = [
   // on and around furniture
   'a computer monitor', 'a laptop', 'a keyboard', 'a television', 'a lamp', 'a fan', 'a plant', 'a backpack', 'a bag',
-  'a cardboard box', 'a suitcase', 'a trash can', 'a pile of clothes', 'a pillow', 'a blanket',
-  // furniture that does not hold things
-  'a chair', 'an office chair', 'a stool', 'a sofa', 'an armchair', 'a bed',
+  'a cardboard box', 'a suitcase', 'a trunk', 'a trash can', 'a pile of clothes', 'a pillow', 'a blanket', 'a painting',
+  // furniture and fittings that do not hold things
+  'a chair', 'an office chair', 'a stool', 'a bench', 'a sofa', 'an armchair', 'a bed', 'a crib', 'a piano',
+  'a stove', 'an oven', 'a washing machine', 'a sink', 'a bathtub', 'a toilet', 'a fireplace',
   // parts of the room itself
   'a door', 'a doorway', 'a window', 'a curtain', 'a mirror', 'a picture frame', 'a radiator', 'a rug', 'a wall', 'the floor', 'the ceiling',
-  'a person',
+  'a staircase', 'a person',
 ];
 
 export const area = (b: Box): number => Math.max(0, b.x1 - b.x0) * Math.max(0, b.y1 - b.y0);
@@ -167,7 +186,7 @@ export function selectStorage(raw: RawDetection[], opts: FilterOptions = DEFAULT
     if (within) {
       if (familyOf(within.label) !== 'surface') {
         if (area(within.box) >= area(d.box) * 1.5) continue; // a part of that piece
-      } else if (d.box.x1 - d.box.x0 > (within.box.x1 - within.box.x0) * 0.7) {
+      } else if (d.box.x1 - d.box.x0 > (within.box.x1 - within.box.x0) * 0.7 || area(d.box) >= area(within.box) * 0.45) {
         // Inside a table's box: a narrow piece is a separate thing under or in front of it
         // (a drawer pedestal). One as wide as the table is the same furniture seen again
         // under another name (a dresser called both "table" and "drawers").
