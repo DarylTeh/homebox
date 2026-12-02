@@ -209,6 +209,33 @@ describe('storage detection on real cluttered rooms', () => {
     expect(summary(MESSY_BEDROOM)).toEqual(['table@0.08', 'shelf@0.45']);
   });
 
+  it('HDB kitchen: the counter owns the drawers and doors under it, and wall cabinets are one run', () => {
+    const kitchen: RawDetection[] = [
+      { label: 'a kitchen counter', score: 0.5, box: { x0: 0.38, y0: 0.56, x1: 0.9, y1: 1 } },
+      { label: 'a drawer unit', score: 0.4, box: { x0: 0.5, y0: 0.63, x1: 0.62, y1: 0.88 } }, // drawer bank in the counter
+      { label: 'a cupboard', score: 0.28, box: { x0: 0.6, y0: 0.66, x1: 0.88, y1: 0.98 } }, // door panels in the counter
+      { label: 'kitchen cabinets', score: 0.34, box: { x0: 0.43, y0: 0.22, x1: 0.56, y1: 0.44 } }, // wall cabinets, in three boxes
+      { label: 'a cabinet', score: 0.25, box: { x0: 0.54, y0: 0.2, x1: 0.63, y1: 0.44 } },
+      { label: 'a cabinet', score: 0.27, box: { x0: 0.64, y0: 0.19, x1: 0.99, y1: 0.45 } },
+    ];
+    const found = selectStorage(kitchen);
+    expect(found.map((c) => c.kind).sort()).toEqual(['cabinet', 'counter']);
+    const wall = found.find((c) => c.kind === 'cabinet')!;
+    expect([wall.box.x0, wall.box.x1]).toEqual([0.43, 0.99]);
+  });
+
+  it('HDB bedroom: a wide built-in wardrobe beats a narrow "door" reading, but a real door does not become one', () => {
+    const wardrobe = { x0: 0.56, y0: 0.07, x1: 0.91, y1: 0.9 }; // four door panels wide
+    const door = { x0: 0.1, y0: 0.1, x1: 0.24, y1: 0.85 }; // one door wide
+    const found = selectStorage([
+      { label: 'a door', score: 0.33, box: wardrobe },
+      { label: 'a built-in wardrobe', score: 0.3, box: wardrobe },
+      { label: 'a door', score: 0.4, box: door },
+      { label: 'a wardrobe', score: 0.33, box: door },
+    ]);
+    expect(found.map((c) => [c.kind, c.box.x0])).toEqual([['cupboard', 0.56]]);
+  });
+
   it('ignores slivers at the edge of the photo and boxes around the whole picture', () => {
     const junk: RawDetection[] = [
       { label: 'a cabinet', score: 0.5, box: { x0: 0, y0: 0.2, x1: 0.09, y1: 0.9 } },

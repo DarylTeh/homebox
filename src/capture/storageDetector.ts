@@ -1,4 +1,4 @@
-import { CLUTTER_PROMPTS, STORAGE_PROMPTS, selectStorage, type RawDetection, type StorageCandidate } from '../domain/storageDetect';
+import { CLUTTER_PROMPTS, DEFAULT_FILTER, STORAGE_PROMPTS, selectStorage, type RawDetection, type StorageCandidate } from '../domain/storageDetect';
 
 /**
  * Finds storage furniture in a photo.
@@ -44,7 +44,12 @@ export const onDeviceStorageDetector: StorageDetector = {
   downloadMb: 155,
 
   async detect(image, onProgress) {
-    return selectStorage(await this.detectRaw!(image, onProgress));
+    const raw = await this.detectRaw!(image, onProgress);
+    // The photo's shape matters: it is how a door-narrow box is told from a wide wardrobe.
+    const bitmap = await createImageBitmap(image);
+    const aspect = bitmap.width / bitmap.height;
+    bitmap.close?.();
+    return selectStorage(raw, DEFAULT_FILTER, aspect);
   },
 
   async detectRaw(image, onProgress) {

@@ -1,0 +1,95 @@
+{
+  "img026": { "interior": true, "scene": "bedroom with single bed and white two-door wardrobe", "pieces": [
+    { "kind": "cupboard", "box": [0.69, 0.17, 0.99, 1.00], "sure": true, "note": "white free-standing two-door wardrobe with frosted panels, right" }
+  ] },
+  "img027": { "interior": true, "scene": "bedroom with wooden bed frame and window, no storage furniture", "pieces": [] },
+  "img028": { "interior": true, "scene": "bedroom with tall wooden wardrobe beside the door", "pieces": [
+    { "kind": "cupboard", "box": [0.26, 0.08, 0.52, 0.92], "sure": true, "note": "tall brown wooden wardrobe with top boxes" }
+  ] },
+  "img029": { "interior": true, "scene": "bedroom with pink bed, mint walls; only a tiny bedside table far away", "pieces": [] },
+  "img030": { "interior": true, "scene": "bedroom with mattress on floor, small brown units at left wall", "pieces": [
+    { "kind": "drawers", "box": [0.09, 0.51, 0.25, 0.71], "sure": false, "note": "two small brown drawer/box units stacked at left wall, could be boxes" }
+  ] },
+  "img031": { "interior": true, "scene": "small room seen through doorway with white children's cabinet", "pieces": [
+    { "kind": "cabinet", "box": [0.55, 0.39, 0.84, 0.83], "sure": true, "note": "white cabinet with two doors above two drawers, coloured knobs" }
+  ] },
+  "img032": { "interior": true, "scene": "kitchen with purple base cabinets, wall cabinets and fridge on the left", "pieces": [
+    { "kind": "fridge", "box": [0.01, 0.47, 0.26, 1.00], "sure": true, "note": "grey fridge covered in magnets, bottom left" },
+    { "kind": "cabinet", "box": [0.01, 0.04, 0.59, 0.49], "sure": true, "note": "run of purple wall-hung kitchen cabinets, left wall" },
+    { "kind": "counter", "box": [0.26, 0.56, 0.70, 1.00], "sure": true, "note": "purple base cabinets with worktop running to the sink at the back" }
+  ] },
+  "img033": { "interior": true, "scene": "living room with red sofa, wall-hung TV console and wall display shelves", "pieces": [
+    { "kind": "cabinet", "box": [0.76, 0.61, 1.00, 0.88], "sure": true, "note": "cream wall-hung TV console, right" },
+    { "kind": "cabinet", "box": [0.71, 0.47, 0.83, 0.61], "sure": true, "note": "white cube cabinet beside the TV" },
+    { "kind": "shelf", "box": [0.71, 0.29, 0.93, 0.43], "sure": true, "note": "wall-mounted glass-front display boxes above TV" }
+  ] },
+  "img034": { "interior": true, "scene": "living room with red sofa and chairs, white sideboard at far wall", "pieces": [
+    { "kind": "cabinet", "box": [0.55, 0.50, 0.76, 0.59], "sure": true, "note": "white low sideboard against far wall, small in frame" }
+  ] },
+  "img035": { "interior": true, "scene": "living room with red chairs and sofa, small side table in foreground", "pieces": [
+    { "kind": "table", "box": [0.67, 0.77, 0.86, 0.99], "sure": true, "note": "cream side table with books beside sofa" }
+  ] },
+  "img036": { "interior": true, "scene": "dining area with round wooden table, living room beyond", "pieces": [
+    { "kind": "table", "box": [0.52, 0.63, 1.00, 1.00], "sure": true, "note": "round light-wood dining table, cut off at right" }
+  ] },
+  "img037": { "interior": true, "scene": "living room with sofa, drum kit, wall TV and round coffee table", "pieces": [
+    { "kind": "table", "box": [0.37, 0.67, 0.54, 0.93], "sure": true, "note": "round dark coffee table on rug" },
+    { "kind": "cabinet", "box": [0.51, 0.53, 0.69, 0.66], "sure": true, "note": "low black TV console under wall TV" }
+  ] },
+  "img038": { "interior": true, "scene": "dining area with dark table and covered piano", "pieces": [
+    { "kind": "table", "box": [0.02, 0.62, 0.43, 1.00], "sure": true, "note": "dark wood dining table, bottom left" }
+  ] },
+  "img039": { "interior": true, "scene": "entrance hallway with tall louvred shoe cabinet", "pieces": [
+    { "kind": "cupboard", "box": [0.56, 0.31, 0.82, 1.00], "sure": true, "note": "tall dark louvre-door shoe cupboard, right wall" },
+    { "kind": "table", "box": [0.22, 0.76, 0.40, 1.00], "sure": false, "note": "low dark bench-like table with boxes on it, could be a bench" }
+  ] },
+  "img040": { "interior": false, "scene": "view from window over school field and blocks", "pieces": [] },
+  "img041": { "interior": true, "scene": "living room with desk at left, TV wall with small units, kitchen beyond", "pieces": [
+    { "kind": "table", "box": [0.00, 0.71, 0.20, 1.00], "sure": true, "note": "white desk, bottom left, cut off" },
+    { "kind": "drawers", "box": [0.09, 0.58, 0.23, 0.90], "sure": false, "note": "stacked plastic drawer units (teal on top, grey below) behind desk" },
+    { "kind": "table", "box": [0.60, 0.65, 0.77, 0.75], "sure": true, "note": "low dark table under the TV" },
+    { "kind": "cupboard", "box": [0.94, 0.45, 1.00, 0.73], "sure": false, "note": "grey tall cupboards at right edge, cut off" }
+  ] },
+  "img042": { "interior": true, "scene": "living room with console table by pillar, desks under window, shelf by door", "pieces": [
+    { "kind": "table", "box": [0.28, 0.64, 0.45, 0.88], "sure": true, "note": "white-top console table on black frame with lower shelves" },
+    { "kind": "table", "box": [0.53, 0.55, 0.72, 0.67], "sure": true, "note": "white desks in a row under the window" },
+    { "kind": "cabinet", "box": [0.91, 0.57, 1.00, 0.78], "sure": false, "note": "cream cabinet/drawer unit at right edge, partly hidden and cut off" }
+  ] },
+  "img043": { "interior": true, "scene": "bedroom with two beds and a grey-topped table in foreground", "pieces": [
+    { "kind": "table", "box": [0.57, 0.70, 0.96, 1.00], "sure": true, "note": "grey-top table, bottom right" },
+    { "kind": "cupboard", "box": [0.00, 0.63, 0.08, 0.98], "sure": false, "note": "covered fabric wardrobe/unit at left edge, cut off" }
+  ] },
+  "img044": { "interior": true, "scene": "bedroom with long TV ledge, plastic drawer units, grey plastic cupboards and green shelf", "pieces": [
+    { "kind": "table", "box": [0.00, 0.55, 0.36, 0.80], "sure": false, "note": "long white built-in ledge/desk holding the TV, left wall" },
+    { "kind": "drawers", "box": [0.26, 0.64, 0.37, 0.88], "sure": true, "note": "white and orange plastic drawer unit under the ledge" },
+    { "kind": "drawers", "box": [0.16, 0.75, 0.26, 1.00], "sure": true, "note": "white and orange plastic drawer unit, nearer" },
+    { "kind": "drawers", "box": [0.00, 0.80, 0.16, 1.00], "sure": false, "note": "cream/orange plastic unit at bottom-left corner, cut off" },
+    { "kind": "cupboard", "box": [0.50, 0.44, 0.60, 0.74], "sure": true, "note": "tall grey plastic two-door cupboard" },
+    { "kind": "cabinet", "box": [0.60, 0.59, 0.70, 0.75], "sure": true, "note": "low grey plastic cabinet beside the tall one" },
+    { "kind": "shelf", "box": [0.78, 0.62, 0.92, 0.76], "sure": true, "note": "green open shelf unit beside bed" }
+  ] },
+  "img045": { "interior": true, "scene": "living room with sofa, computer desks along far wall and TV bench at right", "pieces": [
+    { "kind": "table", "box": [0.30, 0.38, 0.75, 0.53], "sure": true, "note": "computer desks along the far wall with drawer pedestal" },
+    { "kind": "shelf", "box": [0.04, 0.34, 0.15, 0.48], "sure": true, "note": "small cream open shelf unit at left wall" },
+    { "kind": "cabinet", "box": [0.73, 0.48, 1.00, 0.62], "sure": true, "note": "low white TV bench at right wall, cut off" }
+  ] },
+  "img046": { "interior": true, "scene": "galley kitchen with blue cabinets, fridge at end and tables on the right", "pieces": [
+    { "kind": "counter", "box": [0.00, 0.35, 0.47, 1.00], "sure": true, "note": "blue base cabinets with tiled worktop, left wall" },
+    { "kind": "cabinet", "box": [0.00, 0.00, 0.46, 0.27], "sure": true, "note": "blue wall-hung cabinets with glass doors, left wall" },
+    { "kind": "fridge", "box": [0.40, 0.18, 0.51, 0.46], "sure": true, "note": "grey fridge at end of counter" },
+    { "kind": "table", "box": [0.67, 0.35, 0.86, 0.50], "sure": true, "note": "round white table with stools, partly hidden" },
+    { "kind": "table", "box": [0.80, 0.42, 1.00, 0.87], "sure": false, "note": "wood-framed table with tiled top holding appliances, right edge" }
+  ] },
+  "img047": { "interior": true, "scene": "empty room with parquet-pattern floor and glass-door display cabinet at right", "pieces": [
+    { "kind": "shelf", "box": [0.77, 0.05, 1.00, 1.00], "sure": true, "note": "tall brown display cabinet with glass doors and lower drawers, cut off" },
+    { "kind": "shelf", "box": [0.75, 0.50, 0.83, 0.85], "sure": false, "note": "low open shelf unit behind the display cabinet, partly hidden" }
+  ] },
+  "img048": { "interior": true, "scene": "bedroom with light wood wardrobe and bed piled with clothes", "pieces": [
+    { "kind": "cupboard", "box": [0.17, 0.25, 0.42, 0.69], "sure": true, "note": "light wood four-door wardrobe with drawers below" }
+  ] },
+  "img049": { "interior": true, "scene": "living room with black TV stand, armchair and built-in wall unit", "pieces": [
+    { "kind": "cabinet", "box": [0.00, 0.61, 0.24, 1.00], "sure": true, "note": "black open TV stand, bottom left" },
+    { "kind": "shelf", "box": [0.74, 0.21, 0.96, 0.69], "sure": true, "note": "built-in wall unit with top cabinets, open shelves and lower doors/drawers" }
+  ] },
+  "img050": { "interior": true, "scene": "hallway looking into a distant kitchen; cabinets too small and far", "pieces": [] }
+}

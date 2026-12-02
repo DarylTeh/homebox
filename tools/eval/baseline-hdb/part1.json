@@ -1,0 +1,94 @@
+{
+  "img001": { "interior": true, "scene": "bedroom with full-height built-in wardrobe on left wall, bed, bench", "pieces": [
+    { "kind": "cupboard", "box": [0.00, 0.00, 0.30, 1.00], "sure": true, "note": "white full-height built-in wardrobe with hinged doors, left wall" }
+  ] },
+  "img002": { "interior": true, "scene": "old kitchen with cream cabinets, washing machine and wooden table", "pieces": [
+    { "kind": "cabinet", "box": [0.58, 0.21, 0.81, 0.47], "sure": true, "note": "run of cream wall-hung kitchen cabinets above worktop" },
+    { "kind": "cupboard", "box": [0.48, 0.30, 0.60, 0.70], "sure": true, "note": "tall cream kitchen unit housing built-in oven" },
+    { "kind": "counter", "box": [0.57, 0.56, 0.81, 0.69], "sure": true, "note": "worktop with hob and cream base cabinets, back wall" },
+    { "kind": "table", "box": [0.56, 0.65, 0.81, 1.00], "sure": true, "note": "wooden table in right foreground, partly cut by wall" },
+    { "kind": "fridge", "box": [0.11, 0.57, 0.35, 1.00], "sure": false, "note": "black low unit in left foreground, probably a small fridge" }
+  ] },
+  "img003": { "interior": true, "scene": "living room with sofa, glass coffee table and balcony doors", "pieces": [
+    { "kind": "table", "box": [0.35, 0.63, 0.51, 0.78], "sure": true, "note": "oval glass coffee table in front of sofa" }
+  ] },
+  "img004": { "interior": true, "scene": "bedroom with bed, built-in corner desk, cupboard around air-conditioner", "pieces": [
+    { "kind": "cupboard", "box": [0.71, 0.34, 0.88, 0.79], "sure": true, "note": "built-in cupboard under and around window air-conditioner, right" },
+    { "kind": "table", "box": [0.30, 0.55, 0.50, 0.67], "sure": true, "note": "built-in corner desk / dressing table under window" },
+    { "kind": "cupboard", "box": [0.00, 0.00, 0.15, 1.00], "sure": false, "note": "tall wooden wardrobe side in left foreground, could be a panel" }
+  ] },
+  "img005": { "interior": true, "scene": "empty living room with rug and two small folding lap tables", "pieces": [] },
+  "img006": { "interior": true, "scene": "living room with rug, low cabinet cut off at right edge", "pieces": [
+    { "kind": "cabinet", "box": [0.90, 0.76, 1.00, 1.00], "sure": false, "note": "dark low cabinet cut off at bottom right" }
+  ] },
+  "img007": { "interior": true, "scene": "living room with TV feature wall and low console at far end", "pieces": [
+    { "kind": "cabinet", "box": [0.50, 0.57, 0.75, 0.67], "sure": true, "note": "dark low TV console under wall-mounted TV" }
+  ] },
+  "img008": { "interior": true, "scene": "bedroom with large sliding-door built-in wardrobe on left wall", "pieces": [
+    { "kind": "cupboard", "box": [0.00, 0.06, 0.58, 0.92], "sure": true, "note": "brown patterned sliding-door built-in wardrobe along left wall" },
+    { "kind": "cupboard", "box": [0.60, 0.35, 0.68, 0.66], "sure": false, "note": "white double doors at far wall, may be a cupboard or a bifold door" }
+  ] },
+  "img009": { "interior": true, "scene": "living room with recliner, small distant TV console, bench", "pieces": [] },
+  "img010": { "interior": true, "scene": "living room with recliner, bench; desk corner at bottom right", "pieces": [
+    { "kind": "table", "box": [0.73, 0.76, 1.00, 1.00], "sure": false, "note": "glass-topped dark desk with TV on it, cut off at bottom right" }
+  ] },
+  "img011": { "interior": true, "scene": "living room with recliner and bench; table corner at bottom right", "pieces": [
+    { "kind": "table", "box": [0.80, 0.80, 1.00, 1.00], "sure": false, "note": "glass-topped table corner, mostly cut off" }
+  ] },
+  "img012": { "interior": true, "scene": "dining area with folding table, white display wall unit and low cabinet", "pieces": [
+    { "kind": "cabinet", "box": [0.10, 0.21, 0.43, 0.75], "sure": true, "note": "white wall unit: two glass-front towers flanking a door cabinet" },
+    { "kind": "cabinet", "box": [0.00, 0.47, 0.14, 0.88], "sure": true, "note": "white low cabinet with dark top, left edge" },
+    { "kind": "table", "box": [0.33, 0.48, 0.57, 0.86], "sure": true, "note": "white folding dining table" }
+  ] },
+  "img013": { "interior": true, "scene": "living room with blue sofa, coffee table, TV stand and black shelf unit", "pieces": [
+    { "kind": "shelf", "box": [0.77, 0.54, 1.00, 0.72], "sure": true, "note": "black low open shelving unit with books, right wall" }
+  ] },
+  "img014": { "interior": true, "scene": "staged living room with TV console, study desk with wall cabinets, sofa, sideboard", "pieces": [
+    { "kind": "cabinet", "box": [0.00, 0.54, 0.11, 0.98], "sure": true, "note": "long low TV console along left wall, seen at steep angle" },
+    { "kind": "cabinet", "box": [0.13, 0.28, 0.35, 0.40], "sure": true, "note": "run of wall-hung cabinets above desk" },
+    { "kind": "table", "box": [0.08, 0.46, 0.35, 0.56], "sure": true, "note": "built-in study desk with drawer pedestal" },
+    { "kind": "table", "box": [0.44, 0.56, 0.67, 0.70], "sure": true, "note": "white-topped coffee table with black frame" },
+    { "kind": "cabinet", "box": [0.82, 0.50, 0.98, 0.69], "sure": true, "note": "white and wood sideboard on right wall" }
+  ] },
+  "img015": { "interior": true, "scene": "living room with blue sofa, small coffee table, white cube shelf, distant desk", "pieces": [
+    { "kind": "shelf", "box": [0.70, 0.55, 0.87, 0.68], "sure": true, "note": "white low cube shelving unit beside sofa" }
+  ] },
+  "img016": { "interior": true, "scene": "galley kitchen with long counter, wall cabinets, tall unit and fridge", "pieces": [
+    { "kind": "fridge", "box": [0.63, 0.11, 1.00, 1.00], "sure": true, "note": "stainless steel two-door fridge, right foreground" },
+    { "kind": "counter", "box": [0.06, 0.43, 0.49, 0.84], "sure": true, "note": "long worktop with base cabinets along left wall" },
+    { "kind": "cabinet", "box": [0.13, 0.09, 0.49, 0.36], "sure": true, "note": "run of wall-hung cabinets above worktop incl. glass end unit" },
+    { "kind": "cupboard", "box": [0.49, 0.00, 0.64, 0.92], "sure": true, "note": "tall unit with microwave niche and drawers below" },
+    { "kind": "cabinet", "box": [0.63, 0.00, 1.00, 0.17], "sure": false, "note": "cabinet above fridge, cut off at top, may be part of tall unit" }
+  ] },
+  "img017": { "interior": true, "scene": "empty main hall with balcony doors", "pieces": [] },
+  "img018": { "interior": true, "scene": "artist impression of hall with console table and dining table", "pieces": [
+    { "kind": "table", "box": [0.04, 0.56, 0.24, 0.81], "sure": true, "note": "black slim console table on left wall" },
+    { "kind": "table", "box": [0.69, 0.61, 0.97, 0.95], "sure": true, "note": "black dining table, right" }
+  ] },
+  "img019": { "interior": true, "scene": "dining area with table, chairs and stools", "pieces": [
+    { "kind": "table", "box": [0.57, 0.48, 0.86, 0.72], "sure": true, "note": "dining table with round wooden tray on top" }
+  ] },
+  "img020": { "interior": true, "scene": "hall with glass dining table and stools at right", "pieces": [
+    { "kind": "table", "box": [0.68, 0.41, 1.00, 0.65], "sure": true, "note": "glass-top dining table, cut off at right edge" }
+  ] },
+  "img021": { "interior": true, "scene": "living and dining area with marble table, sofas, TV feature wall with display cabinets", "pieces": [
+    { "kind": "table", "box": [0.01, 0.75, 0.46, 1.00], "sure": true, "note": "marble-top dining table in foreground, cut off at bottom" },
+    { "kind": "shelf", "box": [0.54, 0.31, 0.91, 0.70], "sure": true, "note": "TV feature wall unit with glass display cabinets and yellow shelves" }
+  ] },
+  "img022": { "interior": true, "scene": "dining and living area with marble table, dark cabinet in foreground, far feature wall", "pieces": [
+    { "kind": "cabinet", "box": [0.00, 0.64, 0.15, 1.00], "sure": true, "note": "dark ornate cabinet in left foreground, cut off" },
+    { "kind": "table", "box": [0.56, 0.61, 0.75, 0.80], "sure": true, "note": "marble-top dining table surrounded by chairs" },
+    { "kind": "shelf", "box": [0.25, 0.41, 0.49, 0.66], "sure": true, "note": "far TV feature wall unit with glass display cabinets" }
+  ] },
+  "img023": { "interior": true, "scene": "living room with leather sofas, TV wall unit at right, toy rack at left", "pieces": [
+    { "kind": "shelf", "box": [0.66, 0.00, 1.00, 1.00], "sure": true, "note": "TV feature wall unit with glass display cabinet, seen at steep angle" },
+    { "kind": "shelf", "box": [0.00, 0.66, 0.19, 1.00], "sure": false, "note": "children's toy organiser rack with coloured bins, cut off" }
+  ] },
+  "img024": { "interior": true, "scene": "room with raised timber platform, wall shelf, wooden table, stacked boxes", "pieces": [
+    { "kind": "shelf", "box": [0.00, 0.17, 0.28, 0.38], "sure": true, "note": "dark wall-mounted shelf on brackets holding items" },
+    { "kind": "table", "box": [0.70, 0.55, 0.93, 0.85], "sure": true, "note": "wooden table / altar table on platform, right wall" }
+  ] },
+  "img025": { "interior": true, "scene": "mostly empty living room with sofa and small dining set", "pieces": [
+    { "kind": "table", "box": [0.53, 0.61, 0.72, 0.86], "sure": true, "note": "dining table with white chairs" }
+  ] }
+}

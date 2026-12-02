@@ -1,0 +1,99 @@
+{
+  "img051": { "interior": true, "scene": "old kitchen with long counter along left wall", "pieces": [
+    { "kind": "counter", "box": [0.00, 0.51, 0.76, 0.93], "sure": true, "note": "beige base cabinets with worktop along left wall, turning at far end" }
+  ] },
+  "img052": { "interior": true, "scene": "old kitchen with counter along right wall", "pieces": [
+    { "kind": "counter", "box": [0.34, 0.56, 1.00, 1.00], "sure": true, "note": "stepped run of base cabinets with tiled worktop, right wall" }
+  ] },
+  "img053": { "interior": true, "scene": "living and dining room with dining table, sofa and wall-hung TV console", "pieces": [
+    { "kind": "table", "box": [0.13, 0.56, 0.46, 0.95], "sure": true, "note": "wooden dining table, left foreground" },
+    { "kind": "cabinet", "box": [0.87, 0.57, 0.97, 0.77], "sure": true, "note": "wall-hung wooden TV console, right wall" }
+  ] },
+  "img054": { "interior": true, "scene": "galley kitchen with counters both sides, wall cabinets and fridge", "pieces": [
+    { "kind": "counter", "box": [0.00, 0.62, 0.33, 1.00], "sure": true, "note": "white base cabinets with green worktop, left" },
+    { "kind": "fridge", "box": [0.24, 0.40, 0.37, 0.82], "sure": true, "note": "black fridge at end of left counter" },
+    { "kind": "counter", "box": [0.48, 0.60, 1.00, 1.00], "sure": true, "note": "white base cabinets with green worktop, right wall" },
+    { "kind": "cabinet", "box": [0.51, 0.00, 0.96, 0.42], "sure": true, "note": "run of white wall cabinets above right counter" }
+  ] },
+  "img055": { "interior": true, "scene": "bathroom with toilet, shower and wall-hung basin; only small glass shelves", "pieces": [] },
+  "img056": { "interior": true, "scene": "bedroom with bed and wardrobe in corner", "pieces": [
+    { "kind": "cupboard", "box": [0.41, 0.27, 0.57, 0.70], "sure": true, "note": "wooden wardrobe with mirrored door beside window" }
+  ] },
+  "img057": { "interior": true, "scene": "living room with sofa, wall TV and low TV console", "pieces": [
+    { "kind": "cabinet", "box": [0.46, 0.66, 0.66, 0.82], "sure": true, "note": "black low TV console under TV" },
+    { "kind": "table", "box": [0.00, 0.70, 0.12, 1.00], "sure": false, "note": "dark-topped desk with monitor, cut off at left edge" }
+  ] },
+  "img058": { "interior": true, "scene": "kitchen with blue base cabinets, white wall cabinets, fridge and peninsula counter", "pieces": [
+    { "kind": "fridge", "box": [0.05, 0.33, 0.26, 1.00], "sure": true, "note": "black glass multi-door fridge, left" },
+    { "kind": "cabinet", "box": [0.07, 0.11, 0.51, 0.48], "sure": true, "note": "run of white wall cabinets above fridge and counter" },
+    { "kind": "counter", "box": [0.26, 0.60, 0.53, 0.98], "sure": true, "note": "blue base cabinets with white worktop and sink" },
+    { "kind": "counter", "box": [0.57, 0.69, 0.96, 1.00], "sure": true, "note": "peninsula counter with white top, right foreground" }
+  ] },
+  "img059": { "interior": true, "scene": "galley kitchen with blue base cabinets on both sides and white wall cabinets", "pieces": [
+    { "kind": "counter", "box": [0.00, 0.59, 0.43, 1.00], "sure": true, "note": "left counter with hob and sink, blue base cabinets" },
+    { "kind": "cabinet", "box": [0.00, 0.00, 0.37, 0.41], "sure": true, "note": "white wall cabinets above left counter" },
+    { "kind": "counter", "box": [0.72, 0.59, 1.00, 1.00], "sure": true, "note": "right counter with blue base cabinets" }
+  ] },
+  "img060": { "interior": true, "scene": "bedroom with bed, tall wardrobe and low wooden unit under TV", "pieces": [
+    { "kind": "cupboard", "box": [0.03, 0.00, 0.39, 1.00], "sure": true, "note": "full-height cream wardrobe with three doors, left" },
+    { "kind": "cabinet", "box": [0.79, 0.64, 1.00, 1.00], "sure": true, "note": "wooden low unit under TV, right wall, partly cut off" }
+  ] },
+  "img061": { "interior": true, "scene": "empty living room with built-in low console along left wall", "pieces": [
+    { "kind": "cabinet", "box": [0.00, 0.59, 0.33, 0.99], "sure": true, "note": "white low TV console with drawers along left wall" }
+  ] },
+  "img062": { "interior": true, "scene": "empty living room with marble floor, no furniture", "pieces": [] },
+  "img063": { "interior": true, "scene": "kitchen with L-shaped counter, wall cabinets and service yard beyond", "pieces": [
+    { "kind": "counter", "box": [0.38, 0.56, 1.00, 1.00], "sure": true, "note": "white base cabinets with marble worktop, L-shaped run" },
+    { "kind": "cabinet", "box": [0.42, 0.00, 1.00, 0.46], "sure": true, "note": "run of white wall cabinets incl. glass-front unit" },
+    { "kind": "cupboard", "box": [0.31, 0.32, 0.39, 0.69], "sure": true, "note": "tall white cupboard with open niche at end of kitchen" }
+  ] },
+  "img064": { "interior": true, "scene": "empty bedroom with built-in wardrobe", "pieces": [
+    { "kind": "cupboard", "box": [0.56, 0.07, 0.91, 0.90], "sure": true, "note": "full-height white glossy built-in wardrobe, four doors" }
+  ] },
+  "img065": { "interior": true, "scene": "bedroom with double bed; furniture at left and right edges", "pieces": [
+    { "kind": "drawers", "box": [0.00, 0.51, 0.14, 0.73], "sure": false, "note": "white unit cut off at left edge, likely dresser" },
+    { "kind": "table", "box": [0.01, 0.63, 0.24, 0.81], "sure": false, "note": "dark low table or bench in front of the white unit" },
+    { "kind": "cupboard", "box": [0.88, 0.30, 1.00, 1.00], "sure": false, "note": "dark wardrobe seen edge-on at right edge" }
+  ] },
+  "img066": { "interior": true, "scene": "bedroom with single bed, desk and wardrobe", "pieces": [
+    { "kind": "table", "box": [0.00, 0.52, 0.25, 0.74], "sure": true, "note": "black desk with laptop, left" },
+    { "kind": "cupboard", "box": [0.43, 0.34, 0.53, 0.54], "sure": true, "note": "pink wardrobe in far corner" }
+  ] },
+  "img067": { "interior": false, "scene": "outdoor view of field and buildings at sunset", "pieces": [] },
+  "img068": { "interior": true, "scene": "bathroom with toilet and glass shower screen; no storage furniture", "pieces": [] },
+  "img069": { "interior": true, "scene": "living room with sofa, wall TV feature, low console and partition unit", "pieces": [
+    { "kind": "cabinet", "box": [0.77, 0.62, 1.00, 0.99], "sure": true, "note": "dark long low TV console along right wall" },
+    { "kind": "cabinet", "box": [0.67, 0.33, 0.77, 0.68], "sure": false, "note": "white partition unit with display niche, may be panel" },
+    { "kind": "cupboard", "box": [0.53, 0.40, 0.62, 0.62], "sure": false, "note": "white and grey built-in cupboard in background" }
+  ] },
+  "img070": { "interior": true, "scene": "open dining area with built-in cupboard, dining table and kitchen bar counter", "pieces": [
+    { "kind": "cupboard", "box": [0.64, 0.25, 0.85, 0.75], "sure": true, "note": "full-height white and grey built-in cupboard, right" },
+    { "kind": "table", "box": [0.25, 0.52, 0.42, 0.69], "sure": true, "note": "dining table with dark chairs" },
+    { "kind": "counter", "box": [0.50, 0.50, 0.63, 0.66], "sure": true, "note": "kitchen island with marble front" }
+  ] },
+  "img071": { "interior": true, "scene": "open kitchen and dining area with black island and dining table, living room beyond", "pieces": [
+    { "kind": "counter", "box": [0.20, 0.56, 0.42, 1.00], "sure": true, "note": "black kitchen island with flowers on top" },
+    { "kind": "table", "box": [0.62, 0.62, 0.99, 1.00], "sure": true, "note": "marble-top dining table, right foreground" },
+    { "kind": "counter", "box": [0.00, 0.59, 0.06, 1.00], "sure": false, "note": "dark kitchen counter cut off at left edge" }
+  ] },
+  "img072": { "interior": true, "scene": "kitchen with L-shaped counter and wall cabinets, washing machine under worktop", "pieces": [
+    { "kind": "counter", "box": [0.11, 0.54, 1.00, 1.00], "sure": true, "note": "grey base cabinets with black worktop, L-shaped run" },
+    { "kind": "cabinet", "box": [0.12, 0.14, 0.44, 0.44], "sure": true, "note": "white wall cabinets above hob" }
+  ] },
+  "img073": { "interior": true, "scene": "old kitchen with dining table, fridge, counter and wall cabinets", "pieces": [
+    { "kind": "table", "box": [0.00, 0.61, 0.43, 1.00], "sure": true, "note": "wooden dining table against left wall" },
+    { "kind": "fridge", "box": [0.33, 0.39, 0.45, 0.66], "sure": true, "note": "grey fridge behind table" },
+    { "kind": "cabinet", "box": [0.81, 0.00, 1.00, 0.41], "sure": true, "note": "cream wall cabinets, top right" },
+    { "kind": "counter", "box": [0.83, 0.56, 1.00, 0.94], "sure": true, "note": "black base cabinets with white worktop, right" }
+  ] },
+  "img074": { "interior": true, "scene": "kitchen with dining table, black counter, wall cabinets and fridge", "pieces": [
+    { "kind": "table", "box": [0.00, 0.62, 0.53, 1.00], "sure": true, "note": "wooden dining table, foreground" },
+    { "kind": "counter", "box": [0.55, 0.53, 1.00, 0.88], "sure": true, "note": "black glossy base cabinets with white worktop" },
+    { "kind": "cabinet", "box": [0.52, 0.05, 0.89, 0.42], "sure": true, "note": "run of cream wall cabinets above counter" },
+    { "kind": "fridge", "box": [0.00, 0.30, 0.16, 0.60], "sure": true, "note": "grey fridge at left, partly behind plant" },
+    { "kind": "shelf", "box": [0.89, 0.00, 1.00, 0.24], "sure": false, "note": "open wooden wall shelves, cut off top right" }
+  ] },
+  "img075": { "interior": true, "scene": "old kitchen / service area with tiled counter and washing machine", "pieces": [
+    { "kind": "counter", "box": [0.00, 0.58, 0.40, 1.00], "sure": true, "note": "tiled worktop with sink and cream base cabinets, left" }
+  ] }
+}

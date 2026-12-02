@@ -166,7 +166,40 @@ Real rooms are cluttered, so HomeBox models **only the furniture that holds thin
 
 In the House view only rooms and storage are drawn. Tapping a piece opens it: choose the drawer / shelf / top, see what is there, and type new things straight into Quick add.
 
-## How accurate is the storage finder? (100-photo test)
+## How accurate is the storage finder on HDB flats? (100 listing photos)
+
+**Photos.** 100 photos from 25 current HDB resale listings on 99.co (kitchens, bedrooms, living rooms, a few bathrooms and store rooms), downloaded slowly from the public listing pages for local testing. They are copyrighted listing photos and are **not** in this repository; only the labels are (`tools/eval/baseline-hdb/`). 98 of the 100 are flat interiors.
+
+**Baseline.** Labelled by eye, independently of the detector, under the same strict written rules as below, with HDB specifics spelled out: a full-height built-in wardrobe is one piece however many doors it has; a kitchen worktop with its base cabinets is one counter per run; a run of wall-hung cabinets is one piece. **190 pieces, 150 of them clear-cut.**
+
+**Result.**
+
+| | Rules as first deployed | Now |
+|---|---|---|
+| Baseline pieces found | 63.7% (121 / 190) | **73.7%** (140 / 190) |
+| Clear-cut pieces found | 71.3% | **81.3%** |
+| Proposals that are real storage | 60.2% (121 / 201) | **66.4%** (140 / 211) |
+| …counting only confident proposals (not marked "?") | — | **79.0%** (113 / 143) |
+| Right type, of pieces found | 62.0% exact, 79.3% same family | 57.9% exact, 79.3% same family |
+| Photos with nothing missed and nothing extra | 29 / 100 | 33 / 100 |
+
+The same changes also helped the general-interiors set further down (found 71.0% → 76.2%, correct proposals 64.9% → 65.6%).
+
+**What the HDB photos taught.** For 37 of the 40 clear pieces that were missed, the model had actually seen the piece: 24 were being thrown away by this app's own filtering rules and 13 lost narrowly to the label "a door". The rules had been tuned on photos where doors were being mistaken for cupboards; in an HDB flat the opposite matters more, because built-in wardrobes are rows of door panels. The fixes, each measured on both photo sets before being kept:
+
+- **Wardrobe or door is decided by shape.** A box about as narrow as a single door still needs a confident match; a wider one is accepted as a wardrobe, and beats a "door" label on the same spot when the scores are close.
+- **A counter owns what is under it.** The drawer bank and door panels below a kitchen worktop are parts of the counter, not separate pieces.
+- **A run of wall cabinets is one piece.** Cabinet boxes side by side at the same height are joined.
+- **Two ignore-labels were retired.** "Staircase" was stealing long low TV consoles and "radiator" low cabinets (and HDB flats have no radiators).
+- **Edge and fridge rules loosened.** Furniture along a side wall is seen at a steep angle at the photo's edge, so the edge-sliver rule now only drops very thin boxes; a fridge needs a 0.3 match instead of 0.4.
+
+Rejected after measuring: a larger minimum size (lost 10 points of recall), treating weak "fridge" matches as cupboards (3 right for 11 wrong), and stricter confidence for drawers.
+
+**Still wrong on HDB photos.** Missed: wardrobes seen edge-on at the side of the picture, TV consoles and sideboards at a distance, coffee tables hidden by sofas or stools, fridges half behind something. Extra: small plastic drawer towers and boxes, a washing machine or tiled wall read as drawers, and feature walls split into several shelves. Exact type is right only 58% of the time (79% within the same family) — a kitchen run may come back as "cabinet", "cupboard" or "drawers" — so the type still needs a glance in the review screen.
+
+**In short:** on real HDB listing photos the app finds about four in five clear pieces of storage and about two in three of its proposals are right (four in five of the confident ones). It is a useful first pass, not a replacement for the review step.
+
+## How accurate is the storage finder? (100 general interiors)
 
 **Photos.** 100 interior photos from Wikimedia Commons (bedrooms, kitchens, living and dining rooms, studies, pantries, utility rooms). PropertyGuru could not be used: it serves a bot challenge to automated requests, which was not worked around. The set is more varied and older than typical flat listings (it includes museum rooms, black-and-white photos and renders), and 25 of the 100 turned out not to be room interiors at all (floor plans, exteriors, drawings); those are kept as "should find nothing" cases. The list of photos is in `tools/eval/baseline/photos.json`.
 
@@ -189,7 +222,7 @@ So the app is **not as accurate as a person**: it finds about four in five clear
 
 **What it still gets wrong.** Misses: shelving seen at a steep angle or split across a wall, tables partly hidden by chairs or cloths, wall-hung kitchen cabinets, mirrored sliding wardrobes. Extras: the same sideboard reported under two or three names, a desk's own drawer pedestal as a separate piece, trunks, and occasional misreads (a shuttered window as shelving, a four-poster bed or a door as a cupboard).
 
-**Re-running it.** `tools/eval/fetch.cjs` downloads the photos, `predict.cjs` applies the app's own filtering rules to saved detector output, `score.cjs` compares that with the baseline and writes a per-photo list of misses and extras, and `annotate.cjs` draws the boxes for inspection. To test on your own listing photos, label them in the same JSON format and point the scripts at them.
+**Re-running it.** `tools/eval/fetch.cjs` downloads the general photos (`fetch99.cjs` the HDB listing photos — for local testing only), `predict.cjs` applies the app's own filtering rules to saved detector output, `score.cjs` compares that with the baseline and writes a per-photo list of misses and extras, `annotate.cjs` draws the boxes for inspection, `why.cjs` explains each missed piece (not seen, lost to an ignore-label, or filtered by a rule), and `sweep.sh` scores a rule setting on both photo sets at once. To test on your own listing photos, label them in the same JSON format and point the scripts at them.
 
 ## Phase status
 
